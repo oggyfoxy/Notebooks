@@ -1,3 +1,17 @@
 esp32/esp-idf/
 circom/
 fidgetspinner/
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+**/venv/
+# Common big stuff
+*.pt
+*.pth
+*.so
+*.dylib
