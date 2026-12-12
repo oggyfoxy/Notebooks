@@ -4,7 +4,8 @@ import { waterLevel, sample, river } from './layout.js'
 // Reflect a reduced view of the city over the Seine. Ripples displace the
 // projected image in screen space, so reflections remain attached to objects.
 export class Water {
-  constructor(renderer,geometry) {
+  constructor(renderer,geometry,scene=renderer.scene,survey=null) {
+    this.survey=survey
     this.renderer=renderer
     const u=renderer.uniforms
     this.cam=new T.PerspectiveCamera()
@@ -73,12 +74,12 @@ export class Water {
     })
     this.mesh=new T.Mesh(geometry,mat)
     this.mesh.renderOrder=3
-    renderer.scene.add(this.mesh)
+    scene.add(this.mesh)
   }
   render(force=false) {
     const {gl,scene,camera,software,lightweight}=this.renderer
     const eye=camera.position
-    const distance=Math.abs(eye.z-sample(river,eye.x).center)
+    const distance=this.survey?Math.max(0,Math.abs(eye.x+eye.z-808)*.708-122):Math.abs(eye.z-sample(river,eye.x).center)
     const blend=Math.max(0,Math.min(1,(76-distance+eye.y*.41)/16))
     this.uniforms.uReflect.value=(software&&!force)?0:blend
     if(!this.uniforms.uReflect.value)return

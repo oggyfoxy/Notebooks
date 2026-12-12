@@ -125,9 +125,15 @@ const worldFrag=/* glsl */`
     float NL=dot(N,uSunDir);
     float facing=max(0.,-dot(ray,N));
     float rim=pow(1.-facing,3.);
-    if (vUV.x>=0.) {
+    if (vKind>28.5 && vKind<29.5) {
+      // Recessed windows on courtyard and rear elevations.
+      vec2 f=abs(fract(vUV)-.5);
+      float pane=(1.-smoothstep(.213,.231,f.x))*(1.-smoothstep(.292,.307,f.y));
+      vec3 glass=mix(vec3(.258,.391,.538),vec3(.977,.74,.35),uNight*step(.76,fract(sin(dot(floor(vUV),vec2(4.64,8.31)))*854.9)));
+      rgb=mix(rgb,glass,pane);
+    }else if (vUV.x>=0.) {
       vec4 tex=texture2D(uAtlas,vUV);
-      if(tex.a<.42) discard;
+      if(tex.a<.32) discard;
       rgb*=tex.rgb;
     }
     int k=int(vKind+.5);
@@ -138,7 +144,7 @@ const worldFrag=/* glsl */`
       float depth=dot(axis,ray/farEnd)*dist;
       float fromLine=length(ray*dist-axis*(depth/farEnd));
       if(depth<farEnd-1.11 && vP.y>uAvatar.y-.91) {
-        float gap=max(.712,1.82-depth*.158);
+        float gap=max(.712,1.13-depth*.077);
         float coverage=smoothstep(.03,.44,fromLine-gap);
         if(k==5)coverage*=smoothstep(.72,2.1,dist);
         if(coverage<.999 && coverage<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard;
@@ -235,8 +241,14 @@ const worldFrag=/* glsl */`
       base+=uRim*rim*(.052+.11*cel);
       if(k==24||k==25)base=rgb*mix(vec3(1.),vec3(.714,.742,.889),uNight);
     }
+    if(k==35) {
+      // Softly illuminated display cases, with oblique sky reflections.
+      base=mix(base,rgb*vec3(1.1,1.04,.93),.48+.38*uNight);
+      base=mix(base,sky(reflect(ray,N)),.056+.237*rim);
+    }
     if(k==8) base=rgb;
     if(k==10) base+=rgb*.22*(1.-uNight*.5);
+    if(k==31)dist=min(292.,dist*.181);
     gl_FragColor=vec4(air(base,ray,dist),1.);
   }
 `
@@ -354,11 +366,13 @@ export class Renderer {
   render(time,scenery) {
     this.uniforms.uTime.value=time
     const eye=this.camera.position
-    if(!this.hasFar) {
-      this.cast(this.far,new T.Vector3(117,4,-35))
+    if(scenery.survey)scenery.cull(eye)
+    if(!this.hasFar||(scenery.survey&&this.farPosition.distanceToSquared(eye)>146*146)) {
+      this.farPosition=eye.clone()
+      this.cast(this.far,scenery.survey?eye:new T.Vector3(117,4,-35))
       this.hasFar=true
     }
-    scenery.cull(eye)
+    if(!scenery.survey)scenery.cull(eye)
     if(this.origin.distanceToSquared(eye)>12*12) {
       this.origin.copy(eye)
       this.cast(this.near,this.origin)

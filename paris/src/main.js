@@ -1,4 +1,5 @@
 import './style.css'
+import * as T from 'three'
 import {Renderer} from './render.js'
 import {World} from './world.js'
 import {Atlas} from './atlas.js'
@@ -15,51 +16,124 @@ import {playerAt} from './physics.js'
 import {Input} from './input.js'
 import {CameraRig} from './camera.js'
 import {places} from './layout.js'
-import {UI} from './ui.js'
+import {UI,tr} from './ui.js'
 import {Sound,preferences} from './audio.js'
+import {district} from './passy/district.js'
+import {districtPlaces} from './passy/data.js'
 
 const canvas=document.querySelector('#game')
-const atlas=new Atlas()
-const renderer=new Renderer(canvas,atlas)
-const world=new World(renderer,atlas)
+const destinations=places.concat(districtPlaces)
+const byHash=()=>Math.max(0,destinations.findIndex(p=>p.id===location.hash.slice(1)))
+const initial=byHash()
+const firstAtlas=new Atlas()
+const renderer=new Renderer(canvas,firstAtlas)
 const camera=renderer.camera
 const player=playerAt(0,79)
-seine(world,renderer)
-world.flush()
-skyLife(world)
-for(const build of [champ,trocadero,triumph,louvre,concorde,notreDame,invalides,montmartre]){
-  build(world)
-  world.flush()
-}
-const hero=lea(world)
-footShadow(world)
-renderer.actor=hero.root
-hero.root.traverse(n=>n.layers.enable(2))
-const rig=new CameraRig(renderer,world.physics)
-rig.place(places[0],player)
-function go(index) {
-  const pl=places[index]
-  Object.assign(player,playerAt(pl.x,pl.z))
-  rig.place(pl,player)
-  if(index!==0)player.facing=rig.yaw+Math.PI
-  ui.photoUI()
-  ui.toast(pl.tag)
-  sound.event("travel")
-}
+const actors=new World(renderer,firstAtlas)
+const hero=lea(actors)
+footShadow(actors)
+renderer.actor=actors.actor=hero.root
+hero.root.traverse(n=>{if(n!==hero.outline)n.layers.enable(2)})
+const rig=new CameraRig(renderer,actors.physics)
 const settings=preferences()
 const sound=new Sound(settings)
 const ui=new UI({rig,hero,renderer,player,travel:go,sound,settings})
 const input=new Input(canvas,key=>ui.command(key),()=>{})
 ui.input=input
 ui.applySettings()
-window.addEventListener('resize',()=>renderer.resize())
-const debug={camera,renderer,world,player,hero,rig,go,ui}
+const cache=[]
+let world,busy=false
+const debug={camera,renderer,get world(){return world},player,hero,rig,go,ui}
 if(import.meta.env.DEV)window.__paris=debug
+window.addEventListener('resize',()=>renderer.resize())
+window.addEventListener('hashchange',()=>go(byHash()))
+
+function miniature(atlas,scene) {
+  const w=new World({scene,paint:renderer.paint,software:renderer.software},atlas)
+  seine(w,renderer)
+  w.flush()
+  skyLife(w)
+  for(const build of [champ,trocadero,triumph,louvre,concorde,notreDame,invalides,montmartre]){
+    build(w)
+    w.flush()
+  }
+  return w
+}
+const cover=document.querySelector('#cover')
+function progress(name){
+  cover.querySelector('strong').textContent=name
+  cover.hidden=false
+  return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+}
+function activate(next){
+  if(world===next)return
+  if(world)world.scene.visible=false
+  world=next
+  world.scene.visible=true
+  rig.physics=world.physics
+  ui.survey=sound.survey=world.survey
+  renderer.uniforms.uAtlas.value=world.atlas.texture
+  renderer.water=world.water
+  renderer.hasFar=false
+  renderer.origin.x=Infinity
+  camera.far=world.survey?3120:750
+  renderer.contact?.uniforms.limits.value.set(camera.near,camera.far)
+  camera.updateProjectionMatrix()
+  ui.el.classList.toggle('district',!!world.survey)
+}
+async function go(index,custom=null,opening=false) {
+  if(busy||!destinations[index])return
+  const key=Number(index>=places.length)
+  const pl=custom||destinations[index]
+  busy=true
+  if(ui.modal)ui.close()
+  input.reset()
+  try {
+    if(!cache[key]){
+      const group=new T.Group()
+      const atlas=world?new Atlas():firstAtlas
+      group.name=key?'Passy':'Petit Paris'
+      renderer.scene.add(group)
+      try{
+        if(key||!opening)await progress(group.name)
+        const w=key?await district(renderer,atlas,group,progress):miniature(atlas,group)
+        w.water=renderer.water
+        cache[key]=w
+      }catch(error){
+        group.removeFromParent()
+        if(world)renderer.water=world.water
+        throw error
+      }
+    }
+    activate(cache[key])
+    const y=world.physics.terrain(pl.x,pl.z)
+    Object.assign(player,playerAt(pl.x,pl.z,undefined,y))
+    rig.place(pl,player)
+    if(index!==0)player.facing=rig.yaw+Math.PI
+    ui.photoUI()
+    ui.update()
+    if(!opening){
+      ui.toast(pl.tag)
+      sound.event('travel')
+    }
+    if(!custom&&location.hash!=='#'+pl.id&&(!opening||location.hash)){
+      history.replaceState(null,'',index===0?location.href.split('#')[0]:'#'+pl.id)
+    }
+  }catch(error){
+    console.error(error)
+    busy=false
+    if(!world&&key)await go(0,null,true)
+    ui.toast(tr('Could not load this area','Quartier indisponible'))
+  }finally{
+    busy=false
+  }
+}
+
 let last=performance.now(),time=0
 function frame(now) {
   const dt=Math.max(0,Math.min(.123,(now-last)/1000))
   last=now
-  if(!ui.modal) {
+  if(world&&!busy&&!ui.modal) {
     time+=dt
     const keys=input.read(dt)
     if(!debug.lock){
@@ -71,11 +145,15 @@ function frame(now) {
       rig.update(player,keys,dt)
     }
     hero.pose(player,time,dt)
-    world.update(time,dt,player)
+    actors.update(time,dt,player)
+    world.chunks?.update(camera.position)
+    world.update(time,dt,rig.fly?camera.position:player)
     renderer.render(time,world)
     ui.update()
     debug.time=time
+    cover.hidden=true
   }
   requestAnimationFrame(frame)
 }
+go(initial,null,true)
 requestAnimationFrame(frame)

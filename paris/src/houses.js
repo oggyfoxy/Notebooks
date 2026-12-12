@@ -9,7 +9,7 @@ const limestone=[0xffe6bc,0xffdb9e,0xffdeb3,0xfff0d7,0xf5c196,0xffebc5,0xf1d1b6,
 const slates=[0x3e5273,0x33466b,0x4f6997,0x556c87,0x324974,0x506293]
 const cornice=0xffefcf, iron=0x20344c, copper=0xbf6048
 const goldLeaf=gold(0xe9a33b)
-function frenchWindow(atlas,style) {
+export function frenchWindow(atlas,style) {
   return atlas.draw('french'+style,124,186,(c,w,h)=>{
     const trim=['#fff2c9','#44435c','#ffead4','#c9eee1'][style%4]
     const right=style%2===0
@@ -50,7 +50,7 @@ function frenchWindow(atlas,style) {
     }
   })
 }
-function archDoor(atlas,style) {
+export function archDoor(atlas,style) {
   return atlas.draw('door'+style,202,273,(c,w,h)=>{
     const trim=['#254563','#116152','#934032','#294854'][style]
     function arch(x,y,color) {

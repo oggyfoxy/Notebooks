@@ -90,3 +90,83 @@ dialog{padding:15px 16px 23px}
 .credits a{color:#17659f}
 .track{font-size:20px}
 @media(max-width:425px){.top.right{gap:5px}.top .bubble{width:36px;height:36px}.place{height:36px;font-size:16px}.place i{width:17px;height:13px}#here{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 254px)}}
+#cover:not([hidden]){position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(180deg,#147bf0,#5bcfff);color:#fffce6;z-index:10}
+#cover strong{font:400 56px/1 'Lilita One',sans-serif;text-shadow:0 4px var(--ink);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+#cover .flag{width:53px;height:35px;background:linear-gradient(to right,#438afc 33%,#fff 33% 66%,#ff4049 66%);border-radius:8px;outline:3px solid var(--ink);transform:rotate(-7deg);box-shadow:0 4px var(--ink)}
+#cover span{height:9px;width:160px;background:#1a649db0;border-radius:20px;overflow:hidden}
+#cover span:before{content:'';display:block;width:60px;height:100%;border-radius:20px;background:#ffdd43;animation:travel 1s ease-in-out infinite alternate}
+@keyframes travel{to{transform:translateX(100px)}}
+.radar,.geo-credit{display:none}
+.district:not(.photo) .radar{pointer-events:auto;display:block;position:absolute;left:var(--x);bottom:91px;width:146px;height:146px;box-shadow:0 4px var(--ink),0 0 0 3px var(--ink),0 7px 21px #122c5061;overflow:hidden;padding:0;border:4px solid var(--paper);background:var(--paper);border-radius:50%}
+.radar canvas{display:block;width:100%;height:100%}
+.district .geo-credit{display:block;pointer-events:auto;position:absolute;right:var(--x);bottom:3px;letter-spacing:.1px;font-size:10px;color:white;text-shadow:0 1px 3px #122c50,0 1px 4px #122c50}
+.geo-credit a{color:inherit}
+#here{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(410px,calc(100vw - 407px))}
+.featured{margin:18px 0 23px;padding:14px 15px 15px;background:#d3edf5;border:2px solid #296589;border-radius:20px;box-shadow:0 3px #193955}
+.featured>div:first-child,.map-short{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.featured>div:first-child strong{font:400 27px/1 'Lilita One',sans-serif}
+.featured>div:first-child span{font-size:14px;color:#245176}
+.routes{display:flex;align-items:stretch;gap:7px;flex-wrap:wrap;margin:15px 0 0}
+.passy-go,.zoom-row button{background:white;border:2px solid var(--ink);box-shadow:0 2px var(--ink);padding:9px 10px;border-radius:13px;font-size:15px;line-height:1.04;flex:1 auto}
+.passy-go{white-space:nowrap}
+.passy-go i{border-radius:99px;width:12px;height:12px}
+.map16{width:min(842px,94vw);padding-bottom:17px}
+.map16 .routes{margin:13px 0}
+.map16 .lookup{position:relative}
+.lookup input{width:100%;border:2px solid var(--ink);font:inherit;padding:9px 13px;border-radius:12px;outline:none;color:var(--ink);background:white}
+.lookup input:focus{box-shadow:0 0 0 3px #4fbaf97e}
+.lookup input::placeholder{color:#647995}
+.results:not(:empty){position:absolute;z-index:2;left:0;top:calc(100% + 4px);border:2px solid var(--ink);border-radius:12px;background:white;max-height:211px;overflow:auto;box-shadow:0 4px 15px #122c504d;padding:5px;width:100%}
+.results button{width:100%;border:0;background:white;justify-content:flex-start;padding:8px 12px;border-radius:8px;color:var(--ink)}
+.results button:is(:hover,:focus){background:#ffdf75}
+.map-frame{position:relative;margin:12px 0 8px;overflow:hidden;border:2px solid var(--ink);border-radius:15px;background:#e4e6d3}
+.map-frame canvas{display:block;cursor:crosshair;width:100%;height:clamp(252px,43vh,428px);touch-action:none}
+.map-frame canvas:active{cursor:grabbing}
+.zoom-row{position:absolute;top:9px;right:9px;display:grid;gap:7px}
+.zoom-row button{font-size:25px;padding:0;width:38px;height:38px}
+.map-short{font-size:14px;color:#3f5b78}
+.map-short a{color:#18598f}
+.routes.local .passy-go{background:#ffdf8a;font-size:14px}
+.map16 details{border-top:2px solid #16305125;padding:10px 0 0}
+.map16 details summary{cursor:pointer}
+.map16 .grid{margin:10px 0 16px}
+.map16 .geo{margin-top:5px;line-height:1.45;font-size:12px}
+@media(max-width:780px),(max-height:535px){
+  #here{max-width:calc(100vw - 289px)}
+  .district:not(.photo) .radar{bottom:73px;width:106px;height:106px}
+  .map16{padding:14px}
+  .passy-go{font-size:14px;padding:8px 6px;gap:5px}
+  .map-short{font-size:12px}
+  .map16 .geo{font-size:10px}
+  .map-frame canvas{height:clamp(199px,30dvh,263px)}
+  .featured{padding:10px}
+}
+@media(pointer:coarse){
+  .district:not(.photo) .radar{height:100px;width:100px;bottom:auto;top:calc(var(--y) + 115px)}
+  .district .geo-credit{font-size:9px}
+}
+@media(max-width:470px){
+  #here{max-width:calc(100vw - 245px)}
+  .district .place i{display:none}
+  .district #here{max-width:calc(100vw - 218px)}
+  .featured>div:first-child strong{font-size:22px}
+  .map16 .routes{gap:6px;margin:10px 0}
+  .map16 .passy-go{font-size:13px;padding:7px 6px}
+  #notice{max-width:78vw;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+}
+@media(max-height:460px){
+  .district:not(.photo) .radar{display:none}
+}
+.view-btn{background:transparent;text-decoration:underline;color:#18598f;border:0;padding:2px;box-shadow:none;font-size:inherit}
+.eye-level{width:100%;margin:12px auto}
+.plan-row{display:flex;gap:12px;margin:12px 0}
+.plan-row .map-frame{flex:1;margin:0;min-width:0}
+.plan-row .routes.local{width:181px;flex-direction:column;margin:0}
+.map-short{margin:8px 0 11px}
+@media(min-width:781px){.map-frame canvas{height:clamp(312px,44dvh,421px)}}
+@media(max-width:780px){
+  .plan-row{flex-direction:column;gap:8px;margin:10px 0}
+  .plan-row .routes.local{width:auto;flex-direction:row}
+  .plan-row .map-frame{flex:auto}
+  .plan-row .map-frame canvas{height:clamp(209px,min(53vw,38dvh),358px)}
+}

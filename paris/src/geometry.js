@@ -212,7 +212,8 @@ export class Scenery {
   }
   put(key,build,x,y,z,yaw=0,scale=1,range=0,shadow=true,material=this.material) {
     if(!this.prototypes.has(key)) this.prototypes.set(key,model(build))
-    const loc=range?cellID(x,z):cellID(x/2,z/2)
+    const cluster=this.survey?2:1
+    const loc=range?cellID(x/cluster,z/cluster):cellID(x/2,z/2)
     const id=[key,loc,range,material.id,+shadow].join(':')
     if(!this.instances.has(id)) this.instances.set(id,{key,range,matrices:[],material,shadow})
     const inst=this.instances.get(id)

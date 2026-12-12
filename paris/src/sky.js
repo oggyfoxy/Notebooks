@@ -55,7 +55,7 @@ export function skyLife(w) {
     clouds.add(cloud)
   }
   const balloons=[]
-  for(const [x,y,z,scale,c,k,base] of [
+  for(const [x,y,z,scale,c,k,base] of w.survey?[]:[
     [-34,24,-14,1.68,0xff4846,0xffba24,0xfff1bf],
     [32,28,-52,1.18,0xffb429,0xd32766,0xfff6de],
     [92,32,12,1.58,0xff6984,0xffe235,0xffeecd],
@@ -72,7 +72,7 @@ export function skyLife(w) {
     balloons.push({m,x,y,z})
   }
   w.updates.push((time,dt,player)=>{
-    clouds.position.set(player.x,-5,player.z)
+    clouds.position.set(player.x,w.survey?26:-5,player.z)
     clouds.rotation.y=time*.0015
     for(const {m,x,y,z} of balloons){
       m.position.y=y+.94*sin(time*.45+x)

@@ -4,11 +4,12 @@ import { pathStone, lawn, road, tiles } from './atlas.js'
 import { Physics } from './physics.js'
 
 export class World extends Scenery {
-  constructor(renderer,atlas) {
+  constructor(renderer,atlas,survey=null) {
     super(renderer.scene,renderer.paint)
     this.software=renderer.software
     this.atlas=atlas
-    this.physics=new Physics()
+    this.survey=survey
+    this.physics=new Physics(survey)
     this.r=random(1234)
     this.updates=[]
     this.roads=[]

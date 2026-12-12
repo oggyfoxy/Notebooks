@@ -1,5 +1,5 @@
 import {build} from 'esbuild'
-import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises'
+import {readFile,writeFile,mkdir,copyFile,cp} from 'node:fs/promises'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 
@@ -25,6 +25,9 @@ await writeFile(path.join(out,'index.html'),content)
 await mkdir(path.join(out,'audio'),{recursive:true})
 const track='audio/sunshine-boulevard.mp3'
 await copyFile('public/'+track,path.join(out,track))
-const local=content.replace('./'+track,'data:audio/mpeg;base64,'+(await readFile('public/'+track)).toString('base64'))
+await cp('public/data',path.join(out,'data'),{recursive:true})
+const local=content
+  .replace('./data/passy.bin','data:application/octet-stream;base64,'+(await readFile('public/data/passy.bin')).toString('base64'))
+  .replace('./'+track,'data:audio/mpeg;base64,'+(await readFile('public/'+track)).toString('base64'))
 await writeFile('Petit-Paris.html',local)
 console.log('Portable build, '+(Buffer.byteLength(content)/1024).toFixed(0)+' KiB')

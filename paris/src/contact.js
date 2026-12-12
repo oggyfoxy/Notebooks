@@ -116,6 +116,6 @@ export function footShadow(world) {
     m.position.set(p.x,g+.069,p.z)
     m.scale.setScalar(1+Math.min(.4,rise*.14))
     m.material.uniforms.amount.value=.55-Math.min(.29,rise*.102)
-    m.visible=!p.swimming
+    m.visible=!p.swimming&&world.actor.visible
   })
 }

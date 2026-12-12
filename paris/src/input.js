@@ -3,7 +3,7 @@ import { clamp, hypot, min, max } from './math.js'
 const playKeys=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
   'KeyQ','KeyE','ShiftLeft','ShiftRight','Space','KeyC','KeyR','KeyF','PageUp','PageDown','KeyX'])
 const commands={KeyM:'map',KeyP:'photo',Escape:'escape',KeyH:'help',KeyV:'sound',KeyT:'time',KeyG:'hud',
-  KeyB:'album',KeyY:'hero',Enter:'shutter',KeyL:'mouse'}
+  KeyB:'first',KeyY:'hero',Enter:'shutter',KeyL:'mouse'}
 const zero={x:0,z:0,lift:0,turn:0,tilt:0,fast:false,press:false,held:false}
 
 export class Input {
@@ -41,13 +41,31 @@ export class Input {
     canvas.addEventListener('pointerdown',e=>{
       gesture()
       canvas.focus({preventScroll:true})
-      if(this.locked||this.drag)return
+      if(this.locked)return
+      if(this.drag){
+        if(e.pointerType==='touch'&&!this.pinch){
+          this.pinch={id:e.pointerId,x:e.clientX,y:e.clientY}
+          canvas.setPointerCapture(e.pointerId)
+        }
+        return
+      }
       this.drag={id:e.pointerId,x:e.clientX,y:e.clientY}
       canvas.setPointerCapture(e.pointerId)
       canvas.classList.add('dragging')
     })
     canvas.addEventListener('pointermove',e=>{
       const d=this.drag
+      if(d&&this.pinch){
+        const p=this.pinch
+        const pinch=hypot(d.x-p.x,d.y-p.y)
+        const point=e.pointerId===p.id?p:e.pointerId===d.id?d:null
+        if(point){
+          point.x=e.clientX
+          point.y=e.clientY
+          this.zoom+=clamp((pinch-hypot(d.x-p.x,d.y-p.y))*.031,-2,2)
+        }
+        return
+      }
       if(!d||e.pointerId!==d.id)return
       const scale=e.pointerType==='touch'?.0056:.00324
       this.aim(e.clientX-d.x,e.clientY-d.y,scale)
@@ -67,6 +85,12 @@ export class Input {
       if(this.locked)this.aim(e.movementX,e.movementY,.00279)
     })
     const release=e=>{
+      if(e.pointerId===this.pinch?.id){this.pinch=null;return}
+      if(e.pointerId===this.drag?.id&&this.pinch){
+        this.drag=this.pinch
+        this.pinch=null
+        return
+      }
       if(e.pointerId===this.drag?.id) {
         this.drag=null
         canvas.classList.remove('dragging')
@@ -127,6 +151,7 @@ export class Input {
     }
   }
   reset() {
+    this.pinch=null
     this.keys.clear()
     this.drag=null
     this.stick.x=this.stick.z=0

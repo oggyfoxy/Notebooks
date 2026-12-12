@@ -242,7 +242,7 @@ export function seine(w,renderer) {
     water.face([[x,waterLevel,z-r-.76],[x,waterLevel,z+r+.76],
       [xx,waterLevel,zz+rr+.76],[xx,waterLevel,zz-rr-.76]],0xffffff)
   }
-  renderer.water=new Water(renderer,water.geometry())
+  renderer.water=new Water(renderer,water.geometry(),w.scene)
   for(let i=1;i<cite.length;i++) {
     const [x,z,r]=cite[i-1],[xx,zz,rr]=cite[i]
     w.tile(x,z,0,w.material,false).face([[x,.013,z-r],[x,.013,z+r],[xx,.013,zz+rr],[xx,.013,zz-rr]],pathStone)

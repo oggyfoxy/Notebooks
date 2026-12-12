@@ -120,11 +120,11 @@ export class Sound {
     this.gliding=p.glide
     if(!p.grounded||speed<1.17){this.beat=.427;return}
     const swimming=p.swimming
-    this.beat+=dt*(swimming?2.16:(9.6+.99*speed)/Math.PI)
+    this.beat+=dt*(swimming?2.16:(8.1+.727*speed)/Math.PI)
     if(this.beat<1)return
     this.beat%=1
     this.step++
-    const grass=grassAt(p.x,p.z)&&p.y<8.15
+    const grass=this.survey?['park','grass'].includes(this.survey.kind(p.x,p.z)):grassAt(p.x,p.z)&&p.y<8.15
     const pitch=randomPitch(.942,1.113)+(speed>8?.158:0)
     if(swimming)this.sample(9,.125,pitch*1.68)
     else this.sample(grass?4+this.step%3:this.step%4,clamp(speed*.047,.136,.401),pitch)

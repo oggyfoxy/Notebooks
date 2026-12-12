@@ -1,0 +1,150 @@
+{
+  "license": "ODbL-1.0",
+  "licenseURL": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "format": "zlib-compressed JSON, centimetres relative to [1646800,8184000], X east, Z south",
+  "area": "Paris 16 / Passy",
+  "projection": "RGF93 / CC49 (EPSG:3949)",
+  "osm": {
+    "attribution": "© OpenStreetMap contributors",
+    "date": "2026-12-11T21:21:20Z",
+    "download": "https://download.geofabrik.de/europe/france/ile-de-france-latest.osm.pbf",
+    "license": "https://www.openstreetmap.org/copyright"
+  },
+  "ign": {
+    "attribution": "IGN, BD TOPO®",
+    "date": "2026-12-12T22:37:55.254Z",
+    "url": "https://www.data.gouv.fr/datasets/bd-topo-r",
+    "license": "Licence Ouverte 2.0"
+  },
+  "paris": {
+    "attribution": "Ville de Paris",
+    "datasets": [
+      {
+        "name": "Filaire de voies",
+        "date": "2026-12-07T05:10:25+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/voie/information/"
+      },
+      {
+        "name": "Adresses",
+        "date": "2026-12-11T11:20:59+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/adresse_paris/information/"
+      },
+      {
+        "name": "Volumes bâtis",
+        "date": "2026-12-10T10:57:17+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/volumesbatisparis/information/"
+      },
+      {
+        "name": "Arbres",
+        "date": "2026-12-11T09:34:53+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/les-arbres/information/"
+      },
+      {
+        "name": "Eclairage public",
+        "date": "2026-12-02T10:01:13+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/eclairage-public/information/"
+      },
+      {
+        "name": "Stationnement sur voie publique - emprises",
+        "date": "2026-12-12T06:20:29+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/stationnement-sur-voie-publique-emprises/information/"
+      },
+      {
+        "name": "Plan de voirie - Points de nivellement - Etiquettes",
+        "date": "2026-12-11T15:21:21+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-points-de-nivellement-etiquettes/information/"
+      },
+      {
+        "name": "Plan de voirie - Emplacements plaques adresses",
+        "date": "2026-12-10T11:07:57+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-emplacements-plaques-adresses/information/"
+      },
+      {
+        "name": "Plan de voirie - Chaussées",
+        "date": "2026-12-10T08:26:45+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-chaussees/information/"
+      },
+      {
+        "name": "Plan de voirie - Passages piétons",
+        "date": "2026-12-10T08:01:28+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-passages-pietons/information/"
+      },
+      {
+        "name": "Plan de voirie - Trottoirs - emprises",
+        "date": "2026-12-10T08:12:46+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-trottoirs-emprises/information/"
+      },
+      {
+        "name": "Plan de voirie - Terre-pleins",
+        "date": "2026-12-10T08:10:10+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-terre-pleins/information/"
+      },
+      {
+        "name": "Plan de voirie - Emprises espaces verts",
+        "date": "2026-12-10T08:15:10+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-emprises-espaces-verts/information/"
+      },
+      {
+        "name": "Plan de voirie - Ilots directionnels",
+        "date": "2026-12-10T08:00:35+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-ilots-directionnels/information/"
+      },
+      {
+        "name": "Plan de voirie - Aires mixtes véhicules et piétons",
+        "date": "2026-12-10T08:40:05+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-aires-mixtes-vehicules-et-pietons/information/"
+      },
+      {
+        "name": "Plan de voirie - Portes cochères",
+        "date": "2026-12-10T08:01:55+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-portes-cocheres/information/"
+      },
+      {
+        "name": "Plan de voirie - Pistes cyclables et couloirs de bus",
+        "date": "2026-12-10T08:06:14+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-pistes-cyclables-et-couloirs-de-bus/information/"
+      },
+      {
+        "name": "Plan de voirie - Accès piétons Métro et Parkings",
+        "date": "2026-12-10T08:05:08+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-acces-pietons-metro-et-parkings/information/"
+      },
+      {
+        "name": "Plan de voirie - Voies en escalier",
+        "date": "2026-12-02T08:39:42+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-voies-en-escalier/information/"
+      },
+      {
+        "name": "Plan de voirie - Séparateurs - franchissement - Stationnement",
+        "date": "2026-12-10T08:05:46+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-separateurs-franchisssement-stationnement/information/"
+      },
+      {
+        "name": "Plan de voirie - Voies d'eau",
+        "date": "2026-12-10T11:10:03+00:00",
+        "license": "Open Database License (ODbL)",
+        "url": "https://opendata.paris.fr/explore/dataset/plan-de-voirie-voies-deau/information/"
+      }
+    ]
+  }
+}

@@ -5,3 +5,5 @@ test-output/
 
 .vercel/
 /Petit-Paris.html
+
+__pycache__/

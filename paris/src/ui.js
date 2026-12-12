@@ -1,5 +1,6 @@
 import {savePreferences} from './audio.js'
-import {places,locationName} from './layout.js'
+import {miniMarkup,travelPanel,updateMini} from './passy/map.js'
+import {locationName} from './layout.js'
 const fr=(navigator.language||'').startsWith('fr')
 export const tr=(en,french)=>fr?french:en
 const icons={
@@ -41,6 +42,7 @@ export class UI {
     <div class="bottom left corner foot">
       <button data-cmd="map" class="travel">${icon('map')}${tr('Map','Carte')} <kbd>M</kbd></button>
     </div>
+    ${miniMarkup}
     <div class="legend bottom right corner">${movement}</div>
     <div id="joystick" class="touch"><i></i></div>
     <div class="touch action"><button data-hold="KeyX">${icon('down')}</button><button data-hold="Space">${icon('jump')}</button></div>
@@ -93,12 +95,13 @@ export class UI {
         this.slider('music',tr('Music','Musique'),0,1)+this.slider('effects',tr('Effects','Bruitages'),0,1)+
         '<label class="check"><input data-set="muted" type="checkbox" '+(this.settings.muted?'checked':'')+'>'+tr('Mute all','Couper le son')+'</label>'+
         '<div class="credits"><a href="https://freelofi.com/albums/happy-place/" target="_blank" rel="noopener">Music by Purrple Cat</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · '+tr('Trimmed and compressed','Extrait compressé')+'<br>'+tr('Movement sounds','Bruitages')+' · <a href="https://elevenlabs.io/" target="_blank" rel="noopener">elevenlabs.io</a></div>'
-      :this.slider('sensitivity',tr('Look speed','Sensibilité'),.3,2.2)+'<label class="check"><input data-set="flipY" type="checkbox" '+(this.settings.flipY?'checked':'')+'>'+tr('Invert vertical look','Inverser la verticale')+'</label><div class="guide">'+[
+      :this.slider('sensitivity',tr('Look speed','Sensibilité'),.3,2.2)+'<label class="check"><input data-set="flipY" type="checkbox" '+(this.settings.flipY?'checked':'')+'>'+tr('Invert vertical look','Inverser la verticale')+'</label><button class="passy-go eye-level" data-cmd="first">'+icon('eye')+(this.rig.first?tr('Follow Léa','Suivre Léa'):tr('First person','Vue piéton'))+' <kbd>B</kbd></button><div class="guide">'+[
         [tr('WASD / ↑ ↓ ← →','ZQSD / ↑ ↓ ← →'),tr('Move','Se déplacer')],['Shift',tr('Sprint','Courir')],[tr('Space ×2','Espace ×2'),tr('Double jump','Double saut')],
         [tr('Hold Space','Espace long'),tr('Glide','Planer')],
         [tr('Drag','Glisser'),tr('Look around','Regarder autour de soi')],['C',tr('Center camera','Recentrer la caméra')],
+        [tr('Wheel / pinch','Molette / pincer'),tr('Zoom','Zoom')],['Y',tr('Show Léa in photos','Léa sur la photo')],
         ['L',tr('Lock mouse to look','Souris libre en jeu')],['Esc',tr('Release cursor','Libérer la souris')],
-        ['M',maps],['T',look],['P',tr('Free camera','Caméra libre')],['R / F',tr('Fly up / down','Voler en hauteur')],
+        ['B',tr('First person','Vue piéton')],['M',maps],['T',look],['P',tr('Free camera','Caméra libre')],['R / F',tr('Fly up / down','Voler en hauteur')],
         ['G',tr('Toggle controls','Masquer les commandes')],['V',tr('Sound','Son')]
       ].map(([k,t])=>keys(k,t)).join('')+'</div>')
     for(const slider of this.section.querySelectorAll('input')){
@@ -122,6 +125,8 @@ export class UI {
     this.timer=setTimeout(()=>this.message.classList.remove('visible'),1900)
   }
   close(){
+    this.mapObserver?.disconnect()
+    this.dialog.classList.remove('map16')
     this.modal=''
     this.dialog.close()
     this.input?.reset()
@@ -137,15 +142,13 @@ export class UI {
     this.dialog.showModal()
   }
   command(key) {
+    if(key==='first'&&this.modal)this.close()
     if(this.modal){
       if(key===this.modal||key==='escape')this.close()
       return
     }
     const {rig,hero,renderer}=this
-    if(key==='map'){
-      this.panel(key,'Petit Paris','<p>'+tr('Choose a destination','Choisis une destination')+'</p><div class="grid">'+
-      places.map((p,i)=>'<button data-go="'+i+'"><small>'+p.arr+' ARR.</small><strong>'+p.tag+'</strong></button>').join('')+'</div>')
-    }
+    if(key==='map')travelPanel(this,tr)
     if(key==='help'||(key==='escape'&&!rig.fly))this.settingsPanel('help')
     if(key==='sound')this.settingsPanel('sound')
     if(key==='mouse'){
@@ -157,6 +160,11 @@ export class UI {
       }
     }
     if(key==='center')rig.center(this.player)
+    if(key==='first'){
+      rig.setFirst(!rig.first)
+      this.photoUI()
+      this.toast(rig.first?tr('First person · B','Vue piéton · B'):tr('Follow Léa · B','Suivre Léa · B'))
+    }
     if(key==='time'){
       renderer.setLook((renderer.look+1)%3)
       this.el.querySelector('[data-cmd=time]').innerHTML=icon(['sun','sunset','moon'][renderer.look])
@@ -171,7 +179,7 @@ export class UI {
     if(key==='shutter'&&rig.fly)this.capture=true
   }
   photoUI() {
-    this.hero.root.visible=true
+    this.hero.root.visible=!this.rig.first
     this.el.classList.toggle('photo',this.rig.fly)
     this.el.classList.remove('hidden')
     this.el.querySelector('.legend').innerHTML=this.rig.fly?keys(tr('WASD','ZQSD'),tr('Fly','Voler'))+keys('R / F','↑ ↓')+keys('G',tr('Hide','Masquer')):movement
@@ -188,7 +196,8 @@ export class UI {
       })
     }
     const p=this.rig.fly?this.rig.cam.position:this.player
-    const name=locationName(p.x,p.z)
+    if(this.survey)updateMini(this,p)
+    const name=this.survey?this.survey.streetName(p.x,p.z):locationName(p.x,p.z)
     if(name!==this.name.textContent)this.name.textContent=name
   }
 }

@@ -30,7 +30,10 @@ function rayBox(a,dir,b) {
   return from>=0?from:Infinity
 }
 export class Physics {
-  constructor() {
+  constructor(survey=null) {
+    this.bounds=survey?.bounds??bounds
+    this.terrain=survey?.terrain??terrain
+    this.survey=survey
     this.shapes=[]
     this.cells=new Map()
     this.pads=[]
@@ -50,7 +53,8 @@ export class Physics {
   }
   near(x,z) { return this.cells.get(unit(x)+unit(z)*256)||[] }
   below(x,z,cap=Infinity,pad=.15) {
-    let g=terrain(x,z)
+    let g=this.terrain(x,z)
+    if(this.survey)g=max(g,this.survey.roof(x,z,cap+.005))
     for(const b of this.near(x,z)){
       if(b.top>g&&b.top<=cap+.0001&&horizontal(x,z,b,pad))g=b.top
     }
@@ -95,6 +99,7 @@ export class Physics {
       const into=min(0,p.vx*ax+p.vz*az)
       p.vx-=into*ax;p.vz-=into*az
     }
+    const bounds=this.bounds
     p.x=clamp(x,bounds.west,bounds.east)
     p.z=clamp(z,bounds.north,bounds.south)
   }
@@ -150,7 +155,9 @@ export class Physics {
     }
     const floorHere=this.below(p.x,p.z,p.y+(p.grounded?walkableStep:.005),.213)
     p.groundY=floorHere
-    if(yy<=floorHere+.001) {
+    // Keep soles in contact on slopes and when stepping off a kerb.
+    // Once a jump starts, only an actual landing can end it.
+    if(yy<=floorHere+.001||(p.grounded&&p.vy<=0&&p.y-floorHere<=walkableStep)) {
       if(!p.grounded&&p.vy<-2.2) {
         p.squash=clamp(-p.vy*.012,.082,.226)
         event(floorHere<waterLevel?'splash':'land',p)
