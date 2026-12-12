@@ -167,7 +167,7 @@ export function updateMini(ui,p) {
 }
 function searchIndex(db) {
   const rows=[]
-  for(const [x,z,i,n] of db.addresses)rows.push({x:x*.01,z:z*.01,i,label:n+' '+db.axes[i][0]})
+  for(const [x,z,i,n] of db.addresses||db.numbers)rows.push({x:x*.01,z:z*.01,i,label:n+' '+db.axes[i][0]})
   for(const [x,z,name,type] of db.shops)rows.push({x:x*.01,z:z*.01,i:-1,label:name})
   for(const row of rows)row.key=normalize(row.label)
   rows.sort((a,b)=>a.label.localeCompare(b.label,'fr',{numeric:true}))
@@ -177,10 +177,11 @@ function searchIndex(db) {
 export function travelPanel(ui,tr) {
   const show16=!!ui.survey
   const list=places.map((p,i)=>'<button data-go="'+i+'"><small>'+p.arr+' ARR.</small><strong>'+p.tag+'</strong></button>').join('')
+  const lookout='<button class="lookout" data-go="'+(places.length+districtPlaces.length)+'"><span aria-hidden="true">✦</span><strong>'+tr('The Guardians','Les Gardiens')+'</strong><span aria-hidden="true">✦</span></button>'
   const three=districtPlaces.map((p,i)=>'<button class="passy-go" data-go="'+(i+places.length)+'">'+(i<3?'<i style="background:'+colors[[0,2,1][i]]+'"></i>':'')+p.tag+'</button>')
   const title=tr('Passy · 16th','Passy · 16ᵉ')
   if(!show16){
-    ui.panel('map','Petit Paris','<div class="featured"><div><strong>'+title+'</strong><span>'+tr('1:1 street map','Rues à l’échelle 1:1')+'</span></div><div class="routes">'+three.slice(0,3).join('')+'</div></div><div class="grid">'+list+'</div>')
+    ui.panel('map','Petit Paris','<div class="featured"><div><strong>'+title+'</strong><span>'+tr('1:1 street map','Rues à l’échelle 1:1')+'</span></div><div class="routes">'+three.slice(0,3).join('')+'</div></div><div class="grid">'+lookout+list+'</div>')
     return
   }
   const {rig,survey,player}=ui,db=survey.db
@@ -193,7 +194,7 @@ export function travelPanel(ui,tr) {
     '<div class="plan-row"><div class="map-frame"><canvas tabindex="0" aria-label="'+tr('District map','Plan du quartier')+'"></canvas><div class="zoom-row"><button data-zoom="1" aria-label="Zoom +">+</button><button data-zoom="-1" aria-label="Zoom −">−</button></div></div>'+
     '<div class="routes local">'+three.slice(3).join('')+'</div></div>'+
     '<div class="map-short"><span>'+tr('Click the map to travel','Clique sur le plan pour voyager')+'</span><button class="view-btn" data-cmd="first">'+(rig.first?tr('Follow Léa','Suivre Léa'):tr('First person','Vue piéton'))+' <kbd>B</kbd></button><a rel="noopener" target="_blank" href="'+street+'">'+tr('Open Street View ↗','Voir dans Street View ↗')+'</a></div>'+
-    '<details><summary>'+tr('Back to miniature Paris','Retour au Paris miniature')+'</summary><div class="grid">'+list+'</div></details>'+
+    '<details><summary>'+tr('Back to miniature Paris','Retour au Paris miniature')+'</summary><div class="grid">'+lookout+list+'</div></details>'+
     '<div class="credits geo"><a rel="noopener" target="_blank" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · Ville de Paris · IGN BD TOPO® · <a target="_blank" rel="noopener" href="'+source+'sources.json">'+tr('Sources','Sources')+'</a> · <a href="'+source+'passy.bin" download>'+tr('Data','Données')+' ODbL</a></div>')
   ui.dialog.classList.add('map16')
   const can=ui.section.querySelector('canvas'),input=ui.section.querySelector('input'),hits=ui.section.querySelector('.results')

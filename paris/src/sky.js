@@ -73,7 +73,7 @@ export function skyLife(w) {
   }
   w.updates.push((time,dt,player)=>{
     clouds.position.set(player.x,w.survey?26:-5,player.z)
-    clouds.rotation.y=time*.0015
+    clouds.rotation.y=time*.0015+.281
     for(const {m,x,y,z} of balloons){
       m.position.y=y+.94*sin(time*.45+x)
       m.position.x=x+3*sin(time*.12+z)

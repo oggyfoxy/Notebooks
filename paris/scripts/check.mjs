@@ -70,6 +70,10 @@ async function desktop(b){
     }
     if(i<3)assert.equal(await where(),dest.tag)
   }
+  await p.keyboard.press('m')
+  await p.click('.lookout')
+  await p.waitForFunction(()=>location.hash==='#gardiens'&&document.querySelector('#here').textContent==='Les Gardiens')
+  await p.keyboard.press('t')
   await p.keyboard.press('p')
   const save=p.waitForEvent('download')
   await p.keyboard.press('Enter')

@@ -62,6 +62,24 @@ const worldVert=/* glsl */`
       world.z+=.105*sin(world.x*3.4+uTime*4.2+world.y);
       world.y+=.038*cos(world.x*6.+uTime*4.);
     }
+    if(vKind>29.5 && vKind<34.5 && vKind!=31.) {
+      // Continuous breathing wave, including the shared hand geometry.
+      float phase=dot(m[3].xz,vec2(.147,.399));
+      if(vKind==30.)vPaint.gb*=.968+.15*sin(phase);
+      float cycle=uTime*1.065+dot(world.xz,vec2(.0233,.0176));
+      float breath=.316*sin(cycle)+.087*sin(2.*cycle-.7);
+      float chest=smoothstep(39.,63.,world.y);
+      // Each guardian slowly scans the streets inside its section.
+      if(position.y>71.) {
+        float a=.107*sin(phase+uTime*.392)*smoothstep(71.,75.,position.y);
+        mat2 turn=mat2(cos(a),-sin(a),sin(a),cos(a));
+        vec2 d=world.xz-m[3].xz;
+        world.xz+=turn*d-d;
+        vN.xz=turn*vN.xz;
+      }
+      world.y+=breath*chest;
+      world.xz+=normalize(r[2].xz)*chest*breath*.437;
+    }
     vP=world.xyz;
     gl_Position=projectionMatrix * viewMatrix * world;
   }
@@ -248,6 +266,15 @@ const worldFrag=/* glsl */`
     }
     if(k==8) base=rgb;
     if(k==10) base+=rgb*.22*(1.-uNight*.5);
+    if(k==30||k==32||k==33) {
+      // Sunlit red stone and hammered brass. Keep silhouettes readable
+      // along the perimeter while softening the opposite bank.
+      base=rgb*(ambient*.84+uSun*(.32+diffuse*.97)+bounce*.75);
+      base+=rgb*vec3(.236,.103,.155)*uNight;
+      if(k==32)base+=uRim*(.127+.504*pow(spec,12.)+.153*rim);
+      if(k==33)base=rgb*1.26+vec3(.18,.13,.06)*sin(uTime*1.049+.081*vP.x);
+      dist*=.562;
+    }
     if(k==31)dist=min(292.,dist*.181);
     gl_FragColor=vec4(air(base,ray,dist),1.);
   }

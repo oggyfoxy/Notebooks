@@ -251,7 +251,7 @@ export class Scenery {
       const d=center.distanceToSquared(eye)
       const far=this.software?115:255
       const end=range||far
-      const reach=this.software&&range?Math.min(far,range*(range<115?.54:.89)):end
+      const reach=this.software&&range&&range<600?Math.min(far,range*(range<115?.54:.89)):end
       mesh.visible=d<(reach+radius)**2
     }
   }

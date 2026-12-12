@@ -9,20 +9,21 @@ import {louvre,concorde} from './landmarks/louvre.js'
 import {notreDame} from './landmarks/cite.js'
 import {invalides,montmartre} from './landmarks/domes.js'
 import {champ} from './champ.js'
+import {guardians} from './guardians.js'
 import {skyLife} from './sky.js'
 import {footShadow} from './contact.js'
 import {lea} from './lea.js'
 import {playerAt} from './physics.js'
 import {Input} from './input.js'
 import {CameraRig} from './camera.js'
-import {places} from './layout.js'
+import {places,lookout} from './layout.js'
 import {UI,tr} from './ui.js'
 import {Sound,preferences} from './audio.js'
 import {district} from './passy/district.js'
 import {districtPlaces} from './passy/data.js'
 
 const canvas=document.querySelector('#game')
-const destinations=places.concat(districtPlaces)
+const destinations=places.concat(districtPlaces,lookout)
 const byHash=()=>Math.max(0,destinations.findIndex(p=>p.id===location.hash.slice(1)))
 const initial=byHash()
 const firstAtlas=new Atlas()
@@ -53,7 +54,7 @@ function miniature(atlas,scene) {
   seine(w,renderer)
   w.flush()
   skyLife(w)
-  for(const build of [champ,trocadero,triumph,louvre,concorde,notreDame,invalides,montmartre]){
+  for(const build of [champ,trocadero,triumph,louvre,concorde,notreDame,invalides,montmartre,guardians]){
     build(w)
     w.flush()
   }
@@ -83,7 +84,7 @@ function activate(next){
 }
 async function go(index,custom=null,opening=false) {
   if(busy||!destinations[index])return
-  const key=Number(index>=places.length)
+  const key=Number(districtPlaces.includes(destinations[index]))
   const pl=custom||destinations[index]
   busy=true
   if(ui.modal)ui.close()

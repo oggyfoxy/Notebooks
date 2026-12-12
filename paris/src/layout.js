@@ -65,7 +65,9 @@ export const places=[
   {id:'cite',name:'Île de la Cité',tag:'Notre-Dame de Paris',arr:'4ᵉ',x:264.86,z:6.44,aim:[287,8.48],mark:[291,10],pitch:-.222},
   {id:'montmartre',name:'Montmartre',tag:'Sacré-Cœur',arr:'18ᵉ',x:217,z:-141,aim:[217,-187],mark:[217,-187],pitch:-.174}
 ]
+export const lookout={id:'gardiens',tag:'Les Gardiens',x:121,z:-174,aim:[121,-245],pitch:-.406}
 export function locationName(x,z) {
+  if(z<-151&&x>88&&x<154)return 'Les Gardiens'
   if(inChannel(x,z))return abs(x-102)<8?'Pont Alexandre III':abs(x)<7?'Pont d’Iéna':abs(x-252)<5?'Pont Neuf':'La Seine'
   if(x>232&&x<321&&abs(z-sample(cite,x).center)<=sample(cite,x).half)return 'Île de la Cité'
   if(z<-136&&x>172&&x<268)return 'Montmartre'

@@ -2,7 +2,7 @@
 
 Jeu 3D pour navigateur, clavier, souris et écran tactile. [Jouer en ligne](https://petit-paris-beta.vercel.app/).
 
-- Le Paris miniature réunit neuf points de vue et les deux rives de la Seine.
+- Le Paris miniature réunit neuf monuments et les deux rives de la Seine. Un [jardin face aux 48 gardiens](https://petit-paris-beta.vercel.app/#gardiens) permet de voir comment ils forment la muraille en se tenant par les bras.
 - Le quartier de Passy se visite à l’échelle 1:1. Les entrées directes donnent sur la [rue de l’Assomption](https://petit-paris-beta.vercel.app/#assomption), la [rue de Passy](https://petit-paris-beta.vercel.app/#passy) et l’[avenue Mozart](https://petit-paris-beta.vercel.app/#mozart).
 - La carte du quartier permet de cliquer sur un lieu, de chercher une adresse ou un commerce et d’ouvrir Google Street View près du personnage, dans la direction du regard.
 
