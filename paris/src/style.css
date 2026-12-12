@@ -1,0 +1,92 @@
+@import '@fontsource/nunito/latin-900.css';
+@import '@fontsource/lilita-one/latin-400.css';
+* {box-sizing:border-box}
+body {margin:0; overflow:hidden; background:#8ed7ff; font:900 16px Nunito,sans-serif; color:white; user-select:none}
+#game {touch-action:none; display:block; width:100vw; height:100dvh; outline:0}
+:root{--ink:#122c50;--paper:#fff9e6;--yellow:#ffd544;--x:max(24px,env(safe-area-inset-left));--y:max(22px,env(safe-area-inset-top))}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;font:inherit;cursor:pointer;background:var(--paper);color:var(--ink);border:0;outline-offset:4px;transition:scale .16s,translate .16s,filter .16s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover{translate:0 -2px;filter:brightness(1.05)}
+button:active,button.held{scale:.93;translate:0 2px}
+svg{display:block;flex-shrink:0}
+#game{cursor:grab}
+#game.dragging{cursor:grabbing}
+#ui{position:fixed;inset:0;pointer-events:none;touch-action:none}
+#ui button,dialog,#joystick{pointer-events:auto}
+#ui.hidden>*:not(dialog){display:none}
+.corner,.camera-tools{position:absolute;display:flex;align-items:center;gap:12px}
+.top{top:var(--y)}
+.bottom{bottom:max(24px,env(safe-area-inset-bottom))}
+.right{right:var(--x)}
+.left{left:var(--x)}
+.bubble,.travel,.place,.action button{border:3px solid var(--ink);box-shadow:0 4px 0 #122c50,0 6px 12px #1635623b,inset 0 -3px #2826401a,inset 0 3px #ffffff57;border-radius:32px}
+.bubble{width:50px;height:50px}
+.travel,.place{padding:0 15px;height:50px;font:400 22px/1 'Lilita One',sans-serif}
+.travel{background:var(--yellow)}
+.place{background:#123a68;color:#fff;border-color:#fffced;gap:10px;padding:0 11px 0 14px;box-shadow:0 4px 0 #122c50,0 6px 14px #1438673a,inset 0 2px #ffffff2a}
+.place strong{font-weight:400}
+.place i{width:27px;height:19px;border-radius:4px;background:linear-gradient(90deg,#238aff 33.3%,white 33.3% 66.6%,#ff4141 66.6%);box-shadow:0 2px 0 #082046;transform:rotate(-6deg)}
+.place svg{width:18px;color:#ffdd56}
+kbd{font:900 14px/1 Nunito,sans-serif;letter-spacing:.3px;display:inline-flex;justify-content:center;align-items:center;min-width:25px;height:26px;padding:2px 6px;color:var(--ink);text-shadow:none;background:var(--paper);border-radius:7px;border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink)}
+kbd svg{width:15px;height:18px}
+.legend{gap:17px;padding:9px 16px 11px;border-radius:27px;background:#102747c4;color:white;font-size:15px}
+.legend span,.guide span{display:flex;align-items:center;gap:6px}
+.camera-tools{display:none;left:var(--x);bottom:24px}
+.photo .camera-tools{display:flex}
+.photo .foot{display:none}
+dialog{color:var(--ink);background:var(--paper);width:min(670px,92vw);max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;border:4px solid var(--ink);border-radius:30px;padding:22px 26px 28px;box-shadow:0 7px 0 var(--ink),0 25px 72px #0a214861}
+dialog::backdrop{background:#102a5160;backdrop-filter:blur(6px)}
+h1{font:400 39px/1 'Lilita One',sans-serif;margin:0}
+.dialogtitle{display:flex;align-items:center;justify-content:space-between}
+.dialogtitle .bubble{width:38px;height:38px;background:#ff725a;border-width:2px;box-shadow:0 3px var(--ink)}
+.dialogtitle svg{width:20px}
+dialog p{margin:8px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid button{border:2px solid var(--ink);box-shadow:0 3px var(--ink);min-height:88px;padding:9px 12px;flex-direction:column;background:#abe8ff;border-radius:15px;text-align:left;align-items:flex-start;gap:4px}
+.grid button:nth-child(3n+2){background:#ffdf95}
+.grid button:nth-child(3n){background:#9eead2}
+.grid strong{font:400 21px/1 'Lilita One',sans-serif}
+.grid small{font-size:11px;letter-spacing:1px}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px;font-size:15px}
+.guide span{gap:11px}
+.guide kbd{background:#ffdb53;flex-shrink:0}
+.touch{display:none}
+#notice{position:absolute;top:calc(var(--y) + 60px);left:50%;transform:translate(-50%,8px);padding:9px 18px;font-size:18px;background:#102747e6;border-radius:30px;opacity:0;transition:.24s;white-space:nowrap}
+#notice.visible{opacity:1;transform:translate(-50%,0)}
+@media(max-width:780px),(max-height:535px){
+:root{--x:max(12px,env(safe-area-inset-left));--y:max(13px,env(safe-area-inset-top))}
+.corner,.camera-tools{gap:7px}
+.bubble{width:40px;height:40px}
+.bubble svg{width:21px}
+.travel,.place{height:40px;padding:0 9px;gap:6px;font-size:17px}
+.place i{height:15px;width:20px}
+.place svg{width:14px}
+.travel kbd,.legend{display:none}
+.dialogtitle h1{font-size:31px}
+dialog{padding:15px 16px 23px}
+.grid{grid-template-columns:1fr 1fr}
+.grid button{min-height:65px;padding:7px 9px;gap:2px}
+.grid strong{font-size:17px}
+.guide{grid-template-columns:1fr}
+}
+@media(pointer:coarse){
+.touch{display:flex;position:absolute;bottom:max(24px,env(safe-area-inset-bottom));align-items:center;justify-content:center}
+#joystick{left:6vw;height:108px;width:108px;border-radius:100%;background:#102a514d;border:3px solid #fff9e6bd}
+#joystick i{display:block;width:45px;height:45px;border:3px solid #122c50ab;border-radius:100%;background:#fffcefdb;box-shadow:0 3px 0 #102747a6}
+.action{right:6vw;gap:12px;bottom:40px}
+.action button{width:67px;height:67px;background:#ffcf2b}
+.action button:first-child{display:none;width:46px;height:46px;background:#fff9df}
+.photo .action button:first-child{display:flex}
+.action svg{height:32px;width:32px}
+.legend,.travel kbd{display:none}
+.foot,.camera-tools{bottom:auto;top:calc(var(--y) + 54px)}
+}
+.volume,.check{display:flex;align-items:center;margin:15px 0;gap:12px}
+.volume span{min-width:100px}
+.volume output{min-width:54px;text-align:right}
+.volume input{flex:1;min-width:0;height:26px;accent-color:#1474bb;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:#1474bb;cursor:pointer}
+.check{padding-bottom:16px;border-bottom:2px solid #142c501a}
+.credits{font-size:13px;color:#516785;line-height:1.75}
+.credits a{color:#17659f}
+.track{font-size:20px}
+@media(max-width:425px){.top.right{gap:5px}.top .bubble{width:36px;height:36px}.place{height:36px;font-size:16px}.place i{width:17px;height:13px}#here{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 254px)}}

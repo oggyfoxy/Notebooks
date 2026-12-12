@@ -1,0 +1,132 @@
+import samples from './assets/foley.mp3'
+import {clamp,random} from './math.js'
+const key='petit-paris-settings-v1'
+const randomPitch=random(531)
+const source='./audio/sunshine-boulevard.mp3'
+export function preferences(){
+  const defaults={music:.47,effects:.72,sensitivity:1,flipY:false,muted:false}
+  try{return {...defaults,...JSON.parse(localStorage.getItem(key))}}catch{return defaults}
+}
+export function savePreferences(settings){
+  try{localStorage.setItem(key,JSON.stringify(settings))}catch{}
+}
+
+export function grassAt(x,z){
+  return (z>13&&z<93&&Math.abs(x)>4.26&&Math.abs(x)<20.13&&!(x>0&&z>69&&z<78))||
+    (x>74&&x<133&&z>-12.9&&z<19.7&&Math.abs(x-102)>7.1)||
+    (z<-53&&z>-78&&Math.abs(x)>10&&Math.abs(x)<27)||
+    (z<-151&&z>-171&&Math.abs(x-217)>5.49&&Math.abs(x-217)<24)||
+    (x>154&&x<174&&z<-52&&z>-85&&Math.abs(z+70)>4)
+}
+
+export class Sound {
+  constructor(settings) {
+    this.settings=settings
+    this.track=new Audio()
+    this.track.loop=true
+    this.track.preload='none'
+    this.track.src=source
+    this.beat=.15
+    this.step=0
+    this.gliding=false
+    const wake=()=>this.start()
+    document.addEventListener('keydown',wake,{capture:true})
+    document.addEventListener('pointerdown',wake,{capture:true})
+    document.addEventListener('visibilitychange',()=>{
+      if(!this.ctx)return
+      if(document.hidden){this.track.pause();this.ctx.suspend().catch(()=>{})}
+      else this.start()
+    })
+  }
+  start(){
+    if(!this.ctx) {
+      const Context=window.AudioContext||window.webkitAudioContext
+      if(!Context)return
+      const ctx=this.ctx=new Context()
+      this.music=ctx.createGain()
+      this.fx=ctx.createGain()
+      this.music.connect(ctx.destination)
+      this.fx.connect(ctx.destination)
+      ctx.createMediaElementSource(this.track).connect(this.music)
+      fetch(samples).then(res=>res.arrayBuffer()).then(buf=>ctx.decodeAudioData(buf))
+        .then(data=>{this.samples=data}).catch(()=>{})
+      this.apply()
+    }
+    if(this.ctx.state!=='running')this.ctx.resume().catch(()=>{})
+    this.playMusic()
+  }
+  playMusic(){
+    if(!this.ctx)return
+    if(document.hidden||this.settings.muted||this.settings.music<=0){
+      if(!this.track.paused)this.track.pause()
+    }else if(this.track.paused&&!this.loading){
+      this.loading=true
+      this.track.play().catch(()=>{}).finally(()=>{this.loading=false})
+    }
+  }
+  apply(){
+    if(!this.ctx)return
+    const v=this.settings
+    this.music.gain.setTargetAtTime(v.muted?0:v.music*.525,this.ctx.currentTime,.045)
+    this.fx.gain.setTargetAtTime(v.muted?0:v.effects,this.ctx.currentTime,.023)
+    this.playMusic()
+  }
+  sample(index,volume=1,pitch=1,delayed=0){
+    if(!this.ctx||!this.samples||this.settings.muted)return
+    const ctx=this.ctx,b=ctx.createBufferSource(),g=ctx.createGain()
+    b.buffer=this.samples
+    b.playbackRate.value=pitch
+    g.gain.value=volume
+    b.connect(g);g.connect(this.fx)
+    b.start(ctx.currentTime+delayed,.5*index,index===9?1.09:.48)
+  }
+  tone(hz,to,dur,volume,delay=0,voice='sine'){
+    if(!this.ctx||this.settings.muted)return
+    const ctx=this.ctx,start=ctx.currentTime+delay
+    const osc=ctx.createOscillator(),gain=ctx.createGain()
+    osc.type=voice
+    osc.frequency.setValueAtTime(hz,start)
+    osc.frequency.exponentialRampToValueAtTime(to,start+dur*.877)
+    gain.gain.setValueAtTime(.0001,start)
+    gain.gain.exponentialRampToValueAtTime(volume,start+.012)
+    gain.gain.exponentialRampToValueAtTime(.0001,start+dur)
+    osc.connect(gain);gain.connect(this.fx)
+    osc.start(start);osc.stop(start+dur+.02)
+  }
+  event(type,p={}){
+    if(type==='jump'||type==='double'||type==='bounce'){
+      const second=type==='double'
+      const hz=second?493.88:type==='bounce'?219:329.63
+      this.tone(hz*.733,hz*2.35,.299,.113)
+      this.tone(hz*1.25,hz*3.47,.175,.038,.061,'triangle')
+      if(second)this.tone(987.77,1318,.199,.051,.081)
+      this.sample(4,.124,1.52)
+    }else if(type==='land'){
+      this.sample(7,.314+clamp(-p.vy/46,0,.316),randomPitch(.99,1.12))
+      this.tone(118,58,.134,.097)
+      this.beat=0
+    }else if(type==='splash')this.sample(9,.492,.961)
+    else if(type==='travel'){
+      for(const [i,n] of [392,493.88,587.33,880].entries())this.tone(n,n*1.003,.564,.113,i*.075)
+    }else if(type==='coin'){
+      this.tone(987.77,1000,.189,.078)
+      this.tone(1479.98,1481,.39,.066,.079)
+    }else if(type==='ui')this.tone(576,767,.128,.059)
+  }
+  update(p,dt) {
+    if(!this.ctx)return
+    const speed=Math.hypot(p.vx,p.vz)
+    if(p.glide&&!this.gliding)this.sample(8,.484,1.097)
+    this.gliding=p.glide
+    if(!p.grounded||speed<1.17){this.beat=.427;return}
+    const swimming=p.swimming
+    this.beat+=dt*(swimming?2.16:(9.6+.99*speed)/Math.PI)
+    if(this.beat<1)return
+    this.beat%=1
+    this.step++
+    const grass=grassAt(p.x,p.z)&&p.y<8.15
+    const pitch=randomPitch(.942,1.113)+(speed>8?.158:0)
+    if(swimming)this.sample(9,.125,pitch*1.68)
+    else this.sample(grass?4+this.step%3:this.step%4,clamp(speed*.047,.136,.401),pitch)
+  }
+}
