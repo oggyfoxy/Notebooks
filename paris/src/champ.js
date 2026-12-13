@@ -35,7 +35,7 @@ export function champ(w) {
   cafe(w)
   for(const s of [-1,1]){
     w.strip(27.5*s,-12,27.5*s,107,6)
-    for(const [z,len] of [[8.5,35],[49.5,32],[86.6,29]]){
+    for(const [z,len] of [[9.55,32.9],[49.5,32],[86.6,29]]){
       row(w,40*s,z,-PI/2*s,len,14.4,{levels:[3,4,4],terrace:true})
     }
   }

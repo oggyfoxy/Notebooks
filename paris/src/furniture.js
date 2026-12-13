@@ -106,7 +106,9 @@ export function streetSign(w,x,z,yaw,label,arr,y=0) {
     b.cyl(0,1.33,0,.057,.091,2.703,iron,10)
     b.sphere(0,2.73,0,.096,gilt,10)
     b.soft(0,2.173,.037,2.396,1.092,.129,.072,0x144c4a)
-    b.panel(0,2.173,.104,2.38,1.078,0x08ffffff,w.atlas.parisSign(label,arr))
+    const plate=w.atlas.parisSign(label,arr)
+    b.panel(0,2.173,.104,2.38,1.078,0x08ffffff,plate)
+    b.panel(0,2.173,-.031,2.38,1.078,0x08ffffff,plate,PI)
   })
   w.solid(x,y+1.1,z,.17,2.22,.17,0,'post')
 }

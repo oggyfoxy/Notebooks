@@ -61,7 +61,7 @@ export const places=[
   {id:'invalides',name:'Les Invalides',tag:'Dôme des Invalides',arr:'7ᵉ',x:102,z:-17,aim:[102,39],mark:[102,36],pitch:.016},
   {id:'pont',name:'Pont Alexandre III',tag:'Pont Alexandre III',arr:'8ᵉ',x:95,z:-59,aim:[103,-36],mark:[102,-39],pitch:.117},
   {id:'concorde',name:'Concorde',tag:'Place de la Concorde',arr:'8ᵉ',x:130,z:-56,aim:[144,-88],mark:[139,-79],pitch:-.064},
-  {id:'louvre',name:'Le Louvre',tag:'Pyramide du Louvre',arr:'1ᵉʳ',x:182.9,z:-68.86,aim:[205,-64],mark:[205,-64],pitch:-.018},
+  {id:'louvre',name:'Le Louvre',tag:'Pyramide du Louvre',arr:'1ᵉʳ',x:182.9,z:-79.16,aim:[205,-74.3],mark:[205,-74.3],pitch:-.018},
   {id:'cite',name:'Île de la Cité',tag:'Notre-Dame de Paris',arr:'4ᵉ',x:264.86,z:6.44,aim:[287,8.48],mark:[291,10],pitch:-.222},
   {id:'montmartre',name:'Montmartre',tag:'Sacré-Cœur',arr:'18ᵉ',x:217,z:-141,aim:[217,-187],mark:[217,-187],pitch:-.174}
 ]
@@ -71,7 +71,7 @@ export function locationName(x,z) {
   if(inChannel(x,z))return abs(x-102)<8?'Pont Alexandre III':abs(x)<7?'Pont d’Iéna':abs(x-252)<5?'Pont Neuf':'La Seine'
   if(x>232&&x<321&&abs(z-sample(cite,x).center)<=sample(cite,x).half)return 'Île de la Cité'
   if(z<-136&&x>172&&x<268)return 'Montmartre'
-  if(x>165&&x<232&&z<sample(river,x).north&&z>-97)return x<179?'Tuileries':'Le Louvre'
+  if(x>165&&x<232&&z<sample(river,x).north&&z>-102)return x<179?'Tuileries':'Le Louvre'
   if(z<-93&&x<119)return 'Champs-Élysées'
   if(z<-47&&x<43)return 'Trocadéro'
   if(z<-46&&x<166)return x<116?'Champs-Élysées':'Concorde'

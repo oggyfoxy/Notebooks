@@ -3,7 +3,7 @@ import { clamp, hypot, min, max } from './math.js'
 const playKeys=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
   'KeyQ','KeyE','ShiftLeft','ShiftRight','Space','KeyC','KeyR','KeyF','PageUp','PageDown','KeyX'])
 const commands={KeyM:'map',KeyP:'photo',Escape:'escape',KeyH:'help',KeyV:'sound',KeyT:'time',KeyG:'hud',
-  KeyB:'first',KeyY:'hero',Enter:'shutter',KeyL:'mouse'}
+  KeyB:'first',Digit1:'viewWindow',Digit2:'viewFront',Digit3:'viewOutside',KeyY:'hero',Enter:'shutter',KeyL:'mouse'}
 const zero={x:0,z:0,lift:0,turn:0,tilt:0,fast:false,press:false,held:false}
 
 export class Input {
@@ -33,6 +33,7 @@ export class Input {
       gesture()
       if(e.code==='Space')this.press=true
       if(e.code==='KeyC')command('center')
+      if(e.code==='KeyF')command('fullKey')
       this.keys.add(e.code)
     })
     window.addEventListener('keyup',e=>this.keys.delete(e.code))

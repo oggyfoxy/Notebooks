@@ -1,0 +1,105 @@
+.line-badge{
+  display:inline-grid;
+  place-items:center;
+  width:1.75em;height:1.75em;
+  flex:none;border-radius:50%;
+  font:900 1em/1 Nunito,sans-serif;
+  color:#112646;
+}
+.rail-6{background:#83dfbd}
+.rail-9{background:#d3df2f}
+.journeys{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.featured .journeys{margin-bottom:0}
+.journeys button{background:#143860;color:#fffef0}
+#rail{
+  position:absolute;
+  bottom:max(26px,env(safe-area-inset-bottom));
+  left:50%;transform:translateX(-50%);
+  max-width:min(94vw,560px);
+}
+#rail [hidden],#rail .onboard{display:none}
+#rail .board{gap:7px;max-width:48vw;height:52px;font-size:19px;background:#fff9e6}
+.board span:not(.line-badge){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ui.aboard :is(.legend,.touch,.radar,.foot,.board){display:none}
+.aboard #rail .onboard{
+  display:block;
+  color:white;background:#122e51f2;
+  min-width:min(353px,92vw);width:max-content;max-width:94vw;
+  border:3px solid #fff9eb;
+  border-radius:23px;padding:12px 14px;
+  box-shadow:0 4px 0 #122c50,0 6px 14px #1438673a;
+}
+.next-stop{display:flex;gap:11px;align-items:center}
+.next-stop small{font-size:12px;line-height:1;display:block;color:#b9dbed}
+.next-stop .line-badge{font-size:22px}
+.next-stop strong{font:400 25px/1.1 'Lilita One',sans-serif}
+.travel-from{margin-left:auto;font-size:12px;color:#cbe3f4;max-width:135px;text-align:right}
+.trackbar{overflow:hidden;height:5px;border-radius:30px;background:#ffffff30;margin:9px 0 11px}
+.trackbar i{display:block;height:100%;background:var(--line);transform-origin:left}
+.train-actions{display:flex;align-items:stretch;gap:7px;flex-wrap:wrap}
+.train-actions button,.pick-station button{font-size:14px;min-height:36px;border-radius:11px;gap:6px;flex:auto;padding:5px 11px}
+.train-actions button.primary,.pick-station button{background:var(--yellow)}
+.train-actions kbd{height:21px;min-width:21px;font-size:12px;box-shadow:none;padding:1px 5px}
+.pick-station{display:flex;align-items:center;justify-content:space-between;margin:18px 0 11px;gap:12px}
+.pick-station button{flex:none}
+.pick-station h2{margin:0;font:400 26px 'Lilita One',sans-serif}
+.departures{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.departures button{border:2px solid var(--ink);border-radius:16px;box-shadow:0 3px var(--ink);background:#fff;text-align:left;justify-content:flex-start;line-height:1.05;padding:12px 11px}
+.departures small{font-size:12px;color:#405877}
+.departures strong{display:block;margin-top:3px}
+.service{display:flex;gap:8px;align-items:start;margin:12px 0 18px}
+.service>div:last-child{display:flex;flex-wrap:wrap;gap:5px}
+.stop-chip{font-size:15px;text-align:left;border-radius:10px;padding:6px 11px;background:#dcebf1}
+.stop-chip.selected{background:#143860;color:white}
+@media(min-width:781px){
+  .plan-row .routes.local{width:205px;gap:5px}
+  .routes.local .passy-go{padding:7px 8px;min-height:30px}
+}
+@media(max-width:980px),(pointer:coarse){
+  #rail .board{max-width:86vw;font-size:16px;height:40px}
+  #ui:not(.aboard) #rail{bottom:153px}
+  .train-actions kbd{display:none}
+}
+@media(max-width:520px){
+  .journeys button{font-size:13px;gap:4px;padding:6px}
+  .journeys{gap:6px}
+  .next-stop .line-badge{font-size:17px}
+  .next-stop strong{font-size:21px}
+  .travel-from{max-width:109px}
+  .train-actions button{padding:4px 7px;font-size:13px}
+  .aboard #rail .onboard{padding:11px}
+  .departures{grid-template-columns:1fr}
+  .stop-chip{font-size:13px}
+}
+@media(max-height:500px){
+  #ui:not(.aboard) #rail{bottom:24px}
+  .aboard #rail .onboard{padding:6px 12px;border-radius:16px}
+  .next-stop small{display:none}
+  .next-stop strong{font-size:18px}
+  .next-stop .line-badge{font-size:15px}
+  .trackbar{margin:4px 0;height:3px}
+  .train-actions button{min-height:28px;padding:4px 9px}
+}
+
+.next-stop{padding:0;width:100%;text-align:left;justify-content:flex-start;background:none;color:white}
+.next-stop:hover{translate:0}
+.next-stop>span:last-child{color:var(--yellow);margin-left:auto;font-size:23px}
+@media(min-width:781px) and (min-height:501px){
+  #ui.aboard .top.left{display:none}
+  #ui.aboard .foot{display:flex}
+  #ui.aboard #rail{position:static;transform:none}
+  .aboard #rail .onboard{position:absolute;left:var(--x);top:var(--y);padding:10px 15px;min-width:301px}
+  .aboard .trackbar{margin:8px 0 0}
+  .aboard .train-actions{position:fixed;right:var(--x);bottom:max(24px,env(safe-area-inset-bottom));display:flex;gap:12px}
+  .aboard .train-actions button{
+    font:400 20px/1 'Lilita One',sans-serif;
+    min-height:50px;border-radius:28px;padding:4px 15px;
+    box-shadow:0 4px var(--ink),0 6px 12px #1635623b,inset 0 -3px #2826401a;
+    border:3px solid var(--ink)
+  }
+  .train-actions kbd{display:inline-flex}
+  .next-stop strong{font-size:23px}
+  .next-stop .line-badge{font-size:20px}
+  #ui:not(.aboard) #rail{bottom:94px}
+  #rail .board{max-width:560px}
+}

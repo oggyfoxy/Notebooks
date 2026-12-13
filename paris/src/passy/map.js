@@ -1,5 +1,7 @@
 import {clamp,sin,cos,hypot,PI} from '../math.js'
 import {places} from '../layout.js'
+import {shortcuts} from '../metro/panel.js'
+import {RailPath,lines as metroLines} from '../metro/path.js'
 import {districtPlaces,closest,streetView} from './data.js'
 
 const colors=['#d04f42','#13855f','#296ba9','#13855f']
@@ -9,9 +11,10 @@ const labels=[
   ['Av. Mozart',-486,83,-1.207,1],
   ['Avenue Mozart',-194,-339,-.756,1],
   ['Rue de Passy',341,-439,.047,2],
-  ['La Muette',-57,-525,0,-1],
-  ['Passy',787,-417,0,-1],
-  ['Jasmin',-596,154,0,-1],
+  ['Tour Eiffel',1434.627,-491.43,0,-3],
+  ['Champ de Mars',1644,-297,.765,-1],
+  ['Pont de Bir-Hakeim',974,-262,1,-1],
+  ['Jardins du Trocadéro',1083,-814,.79,-1],
   ['Le Ranelagh',-573,-564,.035,-1],
   ['La Seine',616,232,-.766,-2],
   ['Maison de la Radio',233,153,0,-1],
@@ -20,7 +23,7 @@ const labels=[
 export function cartography(s) {
   const img=document.createElement('canvas'),db=s.db
   const [x,z,u,v]=db.extent
-  const res=1.33
+  const res=1.08
   img.width=Math.round((u-x)*res);img.height=Math.round((v-z)*res)
   const c=img.getContext('2d',{alpha:false})
   c.fillStyle='#fffbec';c.fillRect(0,0,img.width,img.height)
@@ -56,7 +59,8 @@ export function cartography(s) {
     c.lineWidth=8.91;c.strokeStyle=colors[i];c.stroke()
     c.lineWidth=3.951;c.strokeStyle='#fffbef57';c.stroke()
   }
-  return {img,res,x,z}
+  const rail=[new RailPath(db,6),new RailPath(db,9)]
+  return {img,res,x,z,rail}
 }
 function drawMap(image,canvas,center,scale,p,yaw,mini=false) {
   const ctx=canvas.getContext('2d')
@@ -71,17 +75,47 @@ function drawMap(image,canvas,center,scale,p,yaw,mini=false) {
   function xy(x,z){return [w*.5+(x-center.x)*scale,h*.5+(z-center.z)*scale]}
   const [u,v]=xy(image.x,image.z)
   ctx.drawImage(image.img,u,v,image.img.width*scale/image.res,image.img.height*scale/image.res)
+  const stops=[]
+  for(const route of image.rail) {
+    ctx.beginPath()
+    const {points}=route
+    for(let i=0;i<points.length;i+=2){
+      const [x,z]=xy(points[i]*.01,points[i+1]*.01)
+      if(!i)ctx.moveTo(x,z)
+      else ctx.lineTo(x,z)
+    }
+    const weight=mini?2.45:3.37
+    ctx.strokeStyle='#1b3c58a1';ctx.lineWidth=weight+1.53;ctx.stroke()
+    ctx.strokeStyle=metroLines[route.id].color;ctx.lineWidth=weight;ctx.stroke()
+    for(const stop of route.stops){
+      const [x,z]=xy(stop.x,stop.z)
+      const radius=mini?4.6:8.127
+      if(x<-radius||x>w+radius||z<-radius||z>h+radius)continue
+      if(stops.some(s=>s.stop.name===stop.name&&hypot(s.x-x,s.z-z)<12))continue
+      stops.push({stop,x,z,radius})
+    }
+  }
+  for(const {stop,x,z,radius} of stops){
+    ctx.beginPath();ctx.arc(x,z,radius,0,PI*2)
+    ctx.fillStyle=stop.name==='Trocadéro'?'#fffbf2':metroLines[stop.line].color
+    ctx.fill();ctx.strokeStyle='#132a4d';ctx.lineWidth=1.96;ctx.stroke()
+    if(!mini){
+      ctx.font='900 12px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
+      ctx.fillStyle='#132a4d';ctx.fillText(stop.name==='Trocadéro'?'M':stop.line,x,z+.472)
+    }
+  }
   if(!mini) {
-    const rects=[]
+    const rects=stops.map(s=>[s.x,s.z,8,8])
     const [px,pz]=xy(p.x,p.z)
     ctx.lineJoin='round';ctx.textAlign='center';ctx.textBaseline='middle'
-    for(const [title,x,z,ang,k] of labels){
+    const names=stops.map(({stop})=>[stop.name,stop.x,stop.z-18.7/scale,0,-3])
+    for(const [title,x,z,ang,k] of [...labels,...names]){
       let [a,b]=xy(x,z)
       ctx.font='bold '+(k>=0&&w>440?14:12)+'px Nunito,sans-serif'
       const ww=ctx.measureText(title).width+8
       const rx=(Math.abs(cos(ang))*ww+Math.abs(sin(ang))*14)*.5
       const rz=(Math.abs(sin(ang))*ww+Math.abs(cos(ang))*14)*.5
-      if(a+rx<0||a-rx>w||b+rz<0||b-rz>h||k<0&&scale<.294)continue
+      if(a+rx<0||a-rx>w||b+rz<0||b-rz>h||k===-1&&scale<.294)continue
       if(k===2&&b-rz<95)a=Math.min(a,w-48-rx)
       if(k>=0&&Math.abs(a-px)<rx+13&&Math.abs(b-pz)<rz+11){
         const d=(px-a)*cos(ang)+(pz-b)*sin(ang)
@@ -128,9 +162,11 @@ export function arrival(physics,x,z,tag,street=-1,face=false) {
   function ready(u,v){
     if(u<west+1||u>east-1||v<north+1||v>south-1)return false
     const k=s.kind(u,v)
-    if(!['walk','road','mixed','park','isle','grass'].includes(k))return false
+    if(!['walk','road','mixed','park','isle','grass','steps'].includes(k)&&!s.bridge(u,v))return false
     const g=s.terrain(u,v)
-    return physics.below(u,v,Infinity,.582)<g+.14
+    // Only the viaduct and high landmark decks can sit above a spawn.
+    const overhead=physics.near(u,v).some(box=>box.kind==='deck'&&box.bottom>g+2.55)
+    return s.roof(u,v,Infinity)<g+.14&&physics.below(u,v,overhead?g+2.55:Infinity,.582)<g+.14
   }
   if(!face&&ready(x,z)){
     const q=s.nearStreet(x,z)
@@ -169,6 +205,9 @@ function searchIndex(db) {
   const rows=[]
   for(const [x,z,i,n] of db.addresses||db.numbers)rows.push({x:x*.01,z:z*.01,i,label:n+' '+db.axes[i][0]})
   for(const [x,z,name,type] of db.shops)rows.push({x:x*.01,z:z*.01,i:-1,label:name})
+  for(const route of [new RailPath(db,6),new RailPath(db,9)]){
+    for(const stop of route.stops)rows.push({...stop,label:'Métro '+route.id+' · '+stop.name})
+  }
   for(const row of rows)row.key=normalize(row.label)
   rows.sort((a,b)=>a.label.localeCompare(b.label,'fr',{numeric:true}))
   return rows
@@ -179,9 +218,9 @@ export function travelPanel(ui,tr) {
   const list=places.map((p,i)=>'<button data-go="'+i+'"><small>'+p.arr+' ARR.</small><strong>'+p.tag+'</strong></button>').join('')
   const lookout='<button class="lookout" data-go="'+(places.length+districtPlaces.length)+'"><span aria-hidden="true">✦</span><strong>'+tr('The Guardians','Les Gardiens')+'</strong><span aria-hidden="true">✦</span></button>'
   const three=districtPlaces.map((p,i)=>'<button class="passy-go" data-go="'+(i+places.length)+'">'+(i<3?'<i style="background:'+colors[[0,2,1][i]]+'"></i>':'')+p.tag+'</button>')
-  const title=tr('Passy · 16th','Passy · 16ᵉ')
+  const title=tr('Passy & Eiffel Tower','Passy et tour Eiffel')
   if(!show16){
-    ui.panel('map','Petit Paris','<div class="featured"><div><strong>'+title+'</strong><span>'+tr('1:1 street map','Rues à l’échelle 1:1')+'</span></div><div class="routes">'+three.slice(0,3).join('')+'</div></div><div class="grid">'+lookout+list+'</div>')
+    ui.panel('map','Petit Paris','<div class="featured"><div><strong>'+title+'</strong><span>'+tr('1:1 street map','Rues à l’échelle 1:1')+'</span></div><div class="routes">'+three.slice(0,3).join('')+'</div>'+shortcuts(tr,false)+'</div><div class="grid">'+lookout+list+'</div>')
     return
   }
   const {rig,survey,player}=ui,db=survey.db
@@ -189,24 +228,26 @@ export function travelPanel(ui,tr) {
   const street=streetView(db,p.x,p.z,rig.yaw,rig.pitch)
   const source=location.protocol==='file:'?'https://petit-paris-beta.vercel.app/data/':'./data/'
   ui.panel('map',title,
-    '<div class="routes">'+three.slice(0,3).join('')+'</div>'+
+    '<div class="routes">'+three.slice(0,3).join('')+'</div>'+shortcuts(tr,true)+
     '<div class="lookup"><input type="search" autocomplete="off" placeholder="'+tr('Address or shop in Passy','Adresse ou commerce à Passy')+'" aria-label="'+tr('Search','Chercher')+'"><div class="results"></div></div>'+
     '<div class="plan-row"><div class="map-frame"><canvas tabindex="0" aria-label="'+tr('District map','Plan du quartier')+'"></canvas><div class="zoom-row"><button data-zoom="1" aria-label="Zoom +">+</button><button data-zoom="-1" aria-label="Zoom −">−</button></div></div>'+
     '<div class="routes local">'+three.slice(3).join('')+'</div></div>'+
-    '<div class="map-short"><span>'+tr('Click the map to travel','Clique sur le plan pour voyager')+'</span><button class="view-btn" data-cmd="first">'+(rig.first?tr('Follow Léa','Suivre Léa'):tr('First person','Vue piéton'))+' <kbd>B</kbd></button><a rel="noopener" target="_blank" href="'+street+'">'+tr('Open Street View ↗','Voir dans Street View ↗')+'</a></div>'+
+    '<div class="map-short"><span>'+tr('Click the map to travel','Clique sur le plan pour voyager')+'</span><button class="view-btn" data-cmd="first">'+(ui.rail.active?tr('Change view','Changer de vue'):rig.first?tr('Follow Léa','Suivre Léa'):tr('First person','Vue piéton'))+' <kbd>B</kbd></button><a rel="noopener" target="_blank" href="'+street+'">'+tr('Open Street View ↗','Voir dans Street View ↗')+'</a></div>'+
     '<details><summary>'+tr('Back to miniature Paris','Retour au Paris miniature')+'</summary><div class="grid">'+lookout+list+'</div></details>'+
     '<div class="credits geo"><a rel="noopener" target="_blank" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · Ville de Paris · IGN BD TOPO® · <a target="_blank" rel="noopener" href="'+source+'sources.json">'+tr('Sources','Sources')+'</a> · <a href="'+source+'passy.bin" download>'+tr('Data','Données')+' ODbL</a></div>')
   ui.dialog.classList.add('map16')
   const can=ui.section.querySelector('canvas'),input=ui.section.querySelector('input'),hits=ui.section.querySelector('.results')
   if(!survey.image)survey.image=cartography(survey)
   const center={x:p.x,z:p.z}
-  const minScale=()=>Math.max(can.clientWidth/2148,can.clientHeight/1560)
+  const [west,north,east,south]=db.extent
+  const minScale=()=>Math.max(can.clientWidth/(east-west),can.clientHeight/(south-north))
   // Include all three routes at first, even on a narrow phone.
   let scale=Math.max(minScale(),Math.min(can.clientWidth/1630,can.clientHeight/1180))
-  center.x=clamp(center.x,730-can.clientWidth/(2*scale),can.clientWidth/(2*scale)-780)
-  center.z=clamp(center.z,570-can.clientHeight/(2*scale),can.clientHeight/(2*scale)-555)
+  if(p.x<757&&p.z>=-550&&p.z<558){
+    center.x=clamp(center.x,730-can.clientWidth/(2*scale),can.clientWidth/(2*scale)-780)
+    center.z=clamp(center.z,570-can.clientHeight/(2*scale),can.clientHeight/(2*scale)-555)
+  }
   function draw(){
-    const [west,north,east,south]=db.extent
     const u=can.clientWidth*.5/scale,v=can.clientHeight*.5/scale
     center.x=west+u>=east-u?(west+east)/2:clamp(center.x,west+u,east-u)
     center.z=north+v>=south-v?(north+south)/2:clamp(center.z,north+v,south-v)
@@ -238,15 +279,18 @@ export function travelPanel(ui,tr) {
   }
   can.onpointermove=e=>{
     if(!drag)return
-    center.x=clamp(drag.a-(e.clientX-drag.x)/scale,-896,1024)
-    center.z=clamp(drag.b-(e.clientY-drag.y)/scale,-722,668)
+    center.x=clamp(drag.a-(e.clientX-drag.x)/scale,west,east)
+    center.z=clamp(drag.b-(e.clientY-drag.y)/scale,north,south)
     draw()
   }
   can.onpointercancel=()=>{drag=null}
   can.onpointerup=e=>{
     if(drag&&hypot(drag.x-e.clientX,drag.y-e.clientY)<5){
       const box=can.getBoundingClientRect()
-      visit(center.x+(e.clientX-box.x-box.width*.5)/scale,center.z+(e.clientY-box.y-box.height*.5)/scale)
+      const x=center.x+(e.clientX-box.x-box.width*.5)/scale,z=center.z+(e.clientY-box.y-box.height*.5)/scale
+      const station=survey.image.rail.flatMap(r=>r.stops).find(s=>hypot(s.x-x,s.z-z)*scale<12)
+      if(station)ui.rail.select(station.line,station.i)
+      else visit(x,z)
     }
     drag=null
   }
@@ -262,7 +306,7 @@ export function travelPanel(ui,tr) {
     for(const row of results){
       const b=document.createElement('button')
       b.textContent=row.label
-      b.onclick=()=>visit(row.x,row.z,row.label,row.i,true)
+      b.onclick=()=>row.line?ui.rail.select(row.line,row.i):visit(row.x,row.z,row.label,row.i,true)
       hits.append(b)
     }
   }

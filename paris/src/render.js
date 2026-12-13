@@ -143,7 +143,22 @@ const worldFrag=/* glsl */`
     float NL=dot(N,uSunDir);
     float facing=max(0.,-dot(ray,N));
     float rim=pow(1.-facing,3.);
-    if (vKind>28.5 && vKind<29.5) {
+    if (vKind>35.5 && vKind<37.5) {
+      // Continuous metric UVs on the curved métro vaults. Give the
+      // earthenware a staggered bevel and the tunnels pools of light.
+      bool tile=vKind<36.5;
+      vec2 st=vUV*vec2(tile?4.8:1.75,tile?9.6:3.5);
+      st.x+=mod(floor(st.y),2.)*.5;
+      vec2 q=fract(st);
+      float inset=min(.5-abs(q.x-.5),.5-abs(q.y-.5));
+      float relief=(1.-smoothstep(.0,.116,inset))*(1.-smoothstep(8.,23.,dist));
+      float reflectance=.912+.175*facing-.111*abs(N.y);
+      rgb*=reflectance-relief*mix(.337,-.06,smoothstep(.04,.31,q.y));
+      if(!tile){
+        float falloff=max(0.,cos(vUV.x*.392699));
+        rgb*=.387+.79*falloff*falloff;
+      }
+    }else if (vKind>28.5 && vKind<29.5) {
       // Recessed windows on courtyard and rear elevations.
       vec2 f=abs(fract(vUV)-.5);
       float pane=(1.-smoothstep(.213,.231,f.x))*(1.-smoothstep(.292,.307,f.y));
@@ -265,6 +280,14 @@ const worldFrag=/* glsl */`
       base=mix(base,sky(reflect(ray,N)),.056+.237*rim);
     }
     if(k==8) base=rgb;
+    if(k==36)base=mix(base,rgb*vec3(1.,.992,.98),.826);
+    if(k==37)base=rgb;
+    if(k==38){
+      // Interior fluorescent fill is independent of the street's daylight.
+      float bounce=.865+.132*N.y+.117*facing;
+      base=mix(base,rgb*bounce,.835);
+    }
+    if(k==39)base=mix(base,rgb*mix(vec3(1.,1.,1.),vec3(.39,.51,.73),uNight),.63);
     if(k==10) base+=rgb*.22*(1.-uNight*.5);
     if(k==30||k==32||k==33) {
       // Sunlit red stone and hammered brass. Keep silhouettes readable

@@ -57,7 +57,7 @@ export function trocadero(w) {
       w.solid(px,5.907,pz,17.896,11.907,7.38,angle)
       w.blocks.push({x:px,z:pz,w:18,d:7.6,yaw:angle,h:11.92})
     }
-    row(w,a*34.7,-103.78,0,35,11,{levels:[3,3,4],quiet:true})
+    if(a<0)row(w,-28.19,-102.81,0,21.724,8.711,{levels:[3,3,4],quiet:true})
     b.at(a*8.227,0,-80.857,0,()=>{
       b.box(0,.513,0,1.935,1.027,1.976,chalk)
       b.box(0,1.124,0,2.112,.259,2.11,marble)
@@ -73,7 +73,7 @@ export function trocadero(w) {
     w.solid(a*8.227,1.045,-80.857,1.901,2.10,1.912)
   }
   streetSign(w,5.93,-79.644,PI+.221,'TROCADÉRO','16')
-  w.strip(-52,-94.5,50,-94.5,6.03,road,.023)
+  w.strip(-108,-95.032,34,-95.032,5.688,road,.023)
 }
 
 const axial=atan2(121,53)
@@ -123,7 +123,7 @@ export function triumph(w) {
         b.ball(xx,11.987,side*4.942,.511,.691,.184,0xf6c380,12)
         for(let i=0;i<5;i++)b.ball(xx+a*(.736+.169*i),11.932-.1*i,side*4.975,.171,.63,.162,marble,7,[0,0,a*.669])
       }
-      
+
       for(let j=-6;j<=6;j++){
         b.box(j*1.318,15.552,side*4.794,.982,1.027,.217,0xe5b67e)
         b.box(j*1.318,15.578,side*4.92,.767,.786,.118,marble)
@@ -169,7 +169,7 @@ export function triumph(w) {
   }
   for(let i=0;i<8;i++){
     const a=axial+i*PI/4
-    const d=i===0?124:i===1?52:i===5?74:61
+    const d=i===0?124:i===1?52:i===5?74:i===7?41:61
     w.strip(x+sin(a)*16,z+cos(a)*16,x+sin(a)*d,z+cos(a)*d,i===0?10.3:6.14,road,.011)
     for(const q of [-1,1]) {
       for(let j=0;j<(i===0?11:3);j++) {

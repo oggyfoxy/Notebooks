@@ -11,7 +11,12 @@ export const districtPlaces=[
   {id:'jasmin',tag:'Jasmin',x:-508,z:155,aim:[-472,65],pitch:.013,arr:'16ᵉ'},
   {id:'ranelagh',tag:'Jardin du Ranelagh',x:-485,z:-540,aim:[-322,-508],pitch:.012,arr:'16ᵉ'},
   {id:'radio',tag:'Maison de la Radio',x:78,z:118,aim:[236,137],pitch:-.081,arr:'16ᵉ'},
-  {id:'eglise',tag:'Église de l’Assomption',x:-660,z:-198,aim:[-617,-207],pitch:-.232,arr:'16ᵉ'}
+  {id:'eglise',tag:'Église de l’Assomption',x:-660,z:-198,aim:[-617,-207],pitch:-.232,arr:'16ᵉ'},
+  {id:'passy6',tag:'Métro Passy',x:800.64,z:-409.6,aim:[817,-383],pitch:.273,arr:'16ᵉ'},
+  {id:'pontbirhakeim',tag:'Pont de Bir-Hakeim',x:922.42,z:-223.98,aim:[1434.627,-491.43],pitch:-.162,arr:'16ᵉ'},
+  {id:'birhakeim',tag:'Bir-Hakeim',x:1027.23,z:-55.95,aim:[1034,-31],pitch:-.171,arr:'15ᵉ'},
+  {id:'toureiffel',tag:'Tour Eiffel',x:1318,z:-610,aim:[1434.627,-491.43],pitch:-.475,arr:'7ᵉ'},
+  {id:'chaillot',tag:'Palais de Chaillot',x:956,z:-940,aim:[1434.627,-491.43],pitch:-.132,arr:'16ᵉ'}
 ]
 export async function districtData() {
   const res=await fetch(passyURL)
@@ -109,6 +114,7 @@ export class Survey {
     this.nx=(db.extent[2]-this.startX)/db.step+1
     this.nz=(db.extent[3]-this.startZ)/db.step+1
     this.heights=Int16Array.from(db.heights)
+    this.decks=[]
     this.surface=new CellIndex()
     this.roofs=new CellIndex()
     this.roads=new CellIndex(48)
@@ -117,15 +123,32 @@ export class Survey {
       for(const poly of db.ground[k])this.surface.insert(boxOf(poly[0]),[k,poly])
     }
     for(const polygon of db.greens)this.surface.insert(boxOf(polygon[0]),['grass',polygon])
-    for(const b of db.buildings)this.roofs.insert(boxOf(b[0][0]),b)
+    // Three ground-floor station entrance volumes are replaced with the
+    // detailed access stairs under the line 6 viaduct.
+    this.stationBuildings=new Set()
+    for(const b of db.buildings) {
+      const box=boxOf(b[0][0])
+      const [x,z,u,v]=box
+      if(db.rail&&b[2]===1&&b[5]===411&&x>1000&&z>-55&&closest((x+u)/2,(z+v)/2,db.rail[6].points).d<1){
+        this.stationBuildings.add(b)
+      }else this.roofs.insert(box,b)
+    }
     for(const [i,[name,lines]] of db.axes.entries())for(const line of lines)
       this.roads.insert(boxOf(line),{line,name,i},76)
     for(const [name,lines,oneway,lanes,bridge,kind] of db.streets)for(const line of lines)
       this.ways.insert(boxOf(line),{line,name,oneway,lanes,bridge,kind},28)
     this.terrain=(x,z)=>{
+      const deck=this.bridge(x,z)
+      if(deck)return deck.y
       const kind=this.kind(x,z)
       if(kind==='river')return -4.03
       return this.base(x,z)+this.offset(kind)
+    }
+  }
+  bridge(x,z){
+    for(const deck of this.decks){
+      const point=deck(x,z)
+      if(point)return point
     }
   }
   base(x,z) {
@@ -162,10 +185,20 @@ export class Survey {
     return road
   }
   streetName(x,z) {
+    const deck=this.bridge(x,z)
+    if(deck)return deck.name
+    if(hypot(x-1434.63,z+491.43)<117)return 'Tour Eiffel'
+    if(hypot(x-795,z+401)<14)return 'Métro Passy'
+    if(hypot(x-1028,z+40)<21)return 'Bir-Hakeim'
+    if(hypot(x-959,z+951)<73)return 'Palais de Chaillot'
     const q=this.nearStreet(x,z,false,true)
     if(q&&q.d<34)return q.name
     if(this.kind(x,z)==='river')return 'La Seine'
     if(x<-330&&z<-415)return 'Jardin du Ranelagh'
+    if(x>715&&z< -682)return 'Jardins du Trocadéro'
+    if(x>1445&&z< -165)return 'Champ de Mars'
+    if(x+z>875)return 'Grenelle'
+    if(z>320)return 'Auteuil'
     return 'Passy'
   }
 }

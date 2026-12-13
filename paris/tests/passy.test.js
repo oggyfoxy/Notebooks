@@ -48,7 +48,8 @@ test('All destinations have clear ground and project into western Paris',()=>{
     assert.equal(ph.below(x,z,Infinity,.52),ph.terrain(x,z),tag)
     const url=new URL(streetView(db,x,z,0,0))
     const [lat,lon]=url.searchParams.get('viewpoint').split(',').map(Number)
-    assert.ok(lat>48.846&&lat<48.862&&lon>2.26&&lon<2.291)
+    const eastern=tag==='Tour Eiffel'||tag==='Palais de Chaillot'
+    assert.ok(lat>48.846&&lat<(eastern?48.865:48.862)&&lon>2.26&&lon<(eastern?2.301:2.291),tag)
     assert.ok(Number(url.searchParams.get('heading'))>359)
     const east=new URL(streetView(db,x,z,-Math.PI/2,0))
     assert.ok(Math.abs(east.searchParams.get('heading')-89.5)<.2)

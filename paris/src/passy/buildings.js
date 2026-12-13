@@ -250,6 +250,7 @@ export function buildings(w) {
   w.doors=Array.from({length:4},(_,i)=>archDoor(w.atlas,i))
   const batches=new Map()
   for(const row of w.survey.db.buildings){
+    if(w.survey.stationBuildings.has(row))continue
     const [x,z,u,v]=boxOf(row[0][0])
     const key=Math.floor((x+u)/144)+64*Math.floor((z+v)/144)
     if(!batches.has(key))batches.set(key,[])

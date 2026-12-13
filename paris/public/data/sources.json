@@ -2,7 +2,7 @@
   "license": "ODbL-1.0",
   "licenseURL": "https://opendatacommons.org/licenses/odbl/1-0/",
   "format": "zlib-compressed JSON, centimetres relative to [1646800,8184000], X east, Z south",
-  "area": "Paris 16 / Passy",
+  "area": "Paris 16, 15, 7 / Passy, Bir-Hakeim, Tour Eiffel",
   "projection": "RGF93 / CC49 (EPSG:3949)",
   "osm": {
     "attribution": "© OpenStreetMap contributors",
@@ -12,7 +12,7 @@
   },
   "ign": {
     "attribution": "IGN, BD TOPO®",
-    "date": "2026-12-12T22:37:55.254Z",
+    "date": "2026-12-13T08:24:29.709Z",
     "url": "https://www.data.gouv.fr/datasets/bd-topo-r",
     "license": "Licence Ouverte 2.0"
   },
@@ -51,7 +51,7 @@
       },
       {
         "name": "Stationnement sur voie publique - emprises",
-        "date": "2026-12-12T06:20:29+00:00",
+        "date": "2026-12-13T06:20:52+00:00",
         "license": "Open Database License (ODbL)",
         "url": "https://opendata.paris.fr/explore/dataset/stationnement-sur-voie-publique-emprises/information/"
       },

@@ -93,8 +93,48 @@ export class Sound {
     osc.connect(gain);gain.connect(this.fx)
     osc.start(start);osc.stop(start+dur+.02)
   }
+  train(speed,tunnel=false) {
+    if(!this.ctx)return
+    speed=clamp(speed,0,1)
+    if(!this.rolling&&!speed)return
+    const ctx=this.ctx
+    if(!this.rolling) {
+      // Filtered wheel noise with a soft electric whine that rises as the
+      // train accelerates. All rail sounds use the existing effects bus.
+      const level=ctx.createGain(),filter=ctx.createBiquadFilter()
+      const buffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate)
+      const data=buffer.getChannelData(0),noise=random(53)
+      for(let i=0;i<data.length;i++)data[i]=noise(-1,1)*(.763+.194*Math.cos(i/ctx.sampleRate*28*Math.PI))
+      const wheel=ctx.createBufferSource()
+      wheel.buffer=buffer;wheel.loop=true
+      filter.type='lowpass';filter.Q.value=1.16
+      level.gain.value=0
+      wheel.connect(filter);filter.connect(level);level.connect(this.fx)
+      const hum=ctx.createOscillator(),motor=ctx.createGain()
+      hum.type='triangle';motor.gain.value=.032
+      hum.connect(motor);motor.connect(level)
+      this.rolling={level,filter,wheel,hum,last:-1}
+      wheel.start();hum.start()
+    }
+    const r=this.rolling
+    if(r.tunnel===tunnel&&Math.abs(speed-r.last)<.014&&(!r.last===!speed))return
+    r.last=speed;r.tunnel=tunnel
+    const t=ctx.currentTime
+    r.level.gain.setTargetAtTime(Math.sqrt(speed)*(tunnel?.514:.374),t,.139)
+    r.hum.frequency.setTargetAtTime(54+speed*207,t,.104)
+    r.wheel.playbackRate.setTargetAtTime(.456+speed*.814,t,.132)
+    r.filter.frequency.setTargetAtTime(189+speed*317,t,.13)
+  }
   event(type,p={}){
-    if(type==='jump'||type==='double'||type==='bounce'){
+    if(type==='depart'){
+      this.tone(741,741,.692,.054)
+      this.tone(988,988,.599,.043,.173)
+      this.tone(167,73,.219,.124,.991,'triangle')
+    }else if(type==='station'){
+      this.tone(659,659,.595,.067)
+      this.tone(493,493,.887,.061,.163)
+      this.tone(128,78,.293,.074,.369,'triangle')
+    }else if(type==='jump'||type==='double'||type==='bounce'){
       const second=type==='double'
       const hz=second?493.88:type==='bounce'?219:329.63
       this.tone(hz*.733,hz*2.35,.299,.113)

@@ -8,7 +8,8 @@ import requests
 
 PARIS = "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/"
 OSM = "https://download.geofabrik.de/europe/france/ile-de-france-latest.osm.pbf"
-BOX = "geom'POLYGON((2.261 48.8468,2.291 48.8468,2.291 48.8615,2.261 48.8615,2.261 48.8468))'"
+WEST,SOUTH,EAST,NORTH=2.258,48.845,2.3035,48.867
+BOX = f"geom'POLYGON(({WEST} {SOUTH},{EAST} {SOUTH},{EAST} {NORTH},{WEST} {NORTH},{WEST} {SOUTH}))'"
 LAYERS = {
     'voie': 'geom,n_sq_vo,l_longmin,c_voie_vp,c_domoff',
     'adresse_paris': 'geom,n_sq_vo,l_nvoie,c_ar,b_offstdf',
@@ -50,7 +51,7 @@ def ign(folder):
     offset = 0
     while True:
         params={'service':'WFS','version':'2.0.0','request':'GetFeature','typeNames':'BDTOPO_V3:batiment',
-            'outputFormat':'application/json','srsName':'EPSG:4326','bbox':'2.261,48.8468,2.291,48.8615,EPSG:4326',
+            'outputFormat':'application/json','srsName':'EPSG:4326','bbox':f'{WEST},{SOUTH},{EAST},{NORTH},EPSG:4326',
             'count':2500,'startIndex':offset,'sortBy':'cleabs'}
         dest=folder/f'ign-{offset:05d}.geojson'
         get(url,params,dest)

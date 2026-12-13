@@ -144,7 +144,7 @@ function basin(w,x,z,dx,dz,side) {
   if(side)jets(w,x+dx*.273,z+dz*.271,1.698,1.568,6,.138)
 }
 export function louvre(w) {
-  const x=205,z=-64
+  const x=205,z=-74.3
   const b=w.tile(x,z)
   w.floor(x,z,56,48,pathStone,.011)
   for(const s of [-1,1]){
@@ -202,9 +202,9 @@ export function concorde(w) {
     for(let i=0;i<4;i++)lamp(w,x+s*12.69,z-10.43+i*7.019,0,true,.908)
   }
   // Formal gardens between the square and the palace.
-  w.floor(165,-71,25.9,37.88,sand,.018)
+  w.floor(165,-74.3,25.9,37.88,sand,.018)
   for(const s of [-1,1]){
-    const z0=-64+s*8.46
+    const z0=-74.3+s*8.46
     w.floor(164.638,z0,19.09,9.951,lawn,.024)
     for(const a of [-1,1]){
       hedge(w,164.638,z0+a*4.43,19.153,.947,.747)
@@ -218,8 +218,8 @@ export function concorde(w) {
     bench(w,160.211,z0-s*5.565,s>0?PI:0)
     lamp(w,154.208,z0-s*5.292)
   }
-  ferris(w,157.205,-89.112,-.56)
-  w.strip(133,-99.96,212,-99.96,6.61)
+  ferris(w,157.205,-95.112,-.56)
+  w.strip(133,-105.01,349,-105.01,6.09)
   streetSign(w,148.518,-74.26,-.463,'CONCORDE','8')
 }
 function ferris(w,x,z,yaw) {

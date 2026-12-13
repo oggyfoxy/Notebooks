@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import sys
 import osmium as osm
+from fetch import WEST,EAST,NORTH,SOUTH
 
 CATEGORIES=('highway','amenity','public_transport','shop','leisure','tourism','railway',
             'landuse','natural','historic','water','waterway','place','barrier','man_made')
@@ -11,7 +12,7 @@ KEEP=(*CATEGORIES,'footway','sidewalk','name','building','ref','oneway','lanes',
 def clipped(folder):
     src=folder/'idf.osm.pbf'
     rows=[]
-    def inside(p):return 2.258<p.lon<2.294 and 48.845<p.lat<48.864
+    def inside(p):return WEST<p.lon<EAST and SOUTH<p.lat<NORTH
     processor=(osm.FileProcessor(src,osm.osm.NODE|osm.osm.WAY)
         .with_locations('sparse_mem_array')
         .with_filter(osm.filter.KeyFilter(*CATEGORIES)))
@@ -23,7 +24,9 @@ def clipped(folder):
             coords=[p.lon,p.lat]
         else:
             if len(o.nodes)<2:continue
-            if not (inside(o.nodes[0]) or inside(o.nodes[-1]) or (len(o.nodes)>10 and inside(o.nodes[len(o.nodes)//2]))):continue
+            if o.tags.get('railway')=='subway':
+                if not any(n.location.valid() and inside(n) for n in o.nodes):continue
+            elif not (inside(o.nodes[0]) or inside(o.nodes[-1]) or (len(o.nodes)>10 and inside(o.nodes[len(o.nodes)//2]))):continue
             coords=[[n.lon,n.lat] for n in o.nodes if n.location.valid()]
         tags={k:v for k,v in o.tags if k in KEEP}
         rows.append([o.id,coords,tags])

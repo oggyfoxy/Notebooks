@@ -24,6 +24,20 @@ function subdivide(poly,u,v,line){
   }
   return [before,after]
 }
+// Clip out the open end of Passy station where the upper street turns
+// into the stairs down to Square Alboni. The retaining walls close this cut.
+function carve(w,poly,emit) {
+  const frame=w.rail?.[6]
+  if(!frame||Math.abs(poly[0]-793)>36||Math.abs(poly[1]+405)>41)return emit(poly)
+  const {x,z,yaw}=frame.at(781)
+  for(const [u,v,r] of [[cos(yaw),-sin(yaw),6.82],[-cos(yaw),sin(yaw),6.82],
+    [sin(yaw),cos(yaw),15],[-sin(yaw),-cos(yaw),16]]){
+    const [inside,outside]=subdivide(poly,u,v,x*u+z*v+r)
+    if(outside.length>=6)emit(outside)
+    if(inside.length<6)return
+    poly=inside
+  }
+}
 const axes=[[1,0],[0,1],[1,1]]
 function split(poly,step,emit,level=0) {
   if(poly.length<6)return
@@ -71,6 +85,9 @@ export class Painter {
     this.count=0
   }
   polygon(poly,color,height){
+    carve(this.w,poly,q=>this.surface(q,color,height))
+  }
+  surface(poly,color,height){
     const s=this.s,m=this.batch(poly[0],poly[1]),first=m.count
     const n=poly.length>>1
     for(let i=0;i<n;i++){
@@ -186,10 +203,19 @@ export function ground(w,renderer) {
   renderer.water=new Water(renderer,channel.geometry(),w.scene,w.survey)
   // A light continuous terrain skin. The survey is cut around the river
   // offline, so ordinary city blocks share a single 13 × 13 vertex grid.
-  for(let x=-1080;x<1224;x+=72)for(let z=-936;z<864;z+=72){
+  const [west,north,east,south]=db.extent
+  for(let x=west-72;x<east+72;x+=72)for(let z=north-72;z<south+72;z+=72){
     const banks=db.coast[[x,z]]
     if(banks){
       for(const part of banks)p.fill(part,'yard')
+      continue
+    }
+    if(Math.abs(x+36-793)<70&&Math.abs(z+36+405)<70){
+      for(let i=0;i<12;i++)for(let j=0;j<12;j++){
+        const a=x+j*6,f=z+i*6
+        p.polygon([a,f,a+6,f,a,f+6],colors.yard,0)
+        p.polygon([a+6,f+6,a,f+6,a+6,f],colors.yard,0)
+      }
       continue
     }
     const b=p.batch(x,z),start=b.count

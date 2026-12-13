@@ -18,7 +18,8 @@ from shapely.geometry import shape, Point, LineString, box, Polygon
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter
 from scipy.interpolate import RegularGridInterpolator
-from fetch import LAYERS, OSM, PARIS
+from fetch import LAYERS, OSM
+from rail import network
 
 SRC=Path(sys.argv[1])
 OUT=Path(__file__).resolve().parents[2]/'public/data'
@@ -27,7 +28,7 @@ FWD=Transformer.from_crs(4326,3949,always_xy=True).transform
 BACK=Transformer.from_crs(3949,4326,always_xy=True).transform
 X0,Y0=1646800,8184000
 STEP=6
-WEST,NORTH,EAST,SOUTH=-1008,-816,1140,744
+WEST,NORTH,EAST,SOUTH=-1080,-1296,1944,864
 AREA=box(WEST,NORTH,EAST,SOUTH)
 # Visual geometry extends past the playable area to give the skyline depth.
 CLIP=AREA.buffer(40,join_style='mitre')
@@ -68,7 +69,7 @@ def number(v,otherwise=0):
     try:return float(v)
     except (ValueError,TypeError):return otherwise
 def fit():
-    x,z=np.meshgrid(np.linspace(-1,1.2,15),np.linspace(-.9,.8,15))
+    x,z=np.meshgrid(np.linspace(-1.1,2,15),np.linspace(-1.3,.9,15))
     x,z=x.ravel(),z.ravel()
     ll=np.column_stack(BACK(X0+x*1000,Y0-z*1000))
     basis=np.column_stack([np.ones(len(x)),x,z,x*z,x*x,z*z])
@@ -76,8 +77,8 @@ def fit():
     assert np.abs(ll-basis@coef).max()<2.e-8
     return np.round(coef,12).tolist()
 
-db={'schema':1,'projection':'EPSG:3949','origin':[X0,Y0],'fit':fit(),'extent':[WEST,NORTH,EAST,SOUTH],
-    'bounds':[-894,-724,1027,666],'step':STEP,'offset':30}
+db={'schema':2,'projection':'EPSG:3949','origin':[X0,Y0],'fit':fit(),'extent':[WEST,NORTH,EAST,SOUTH],
+    'bounds':[-965,-1210,1824,751],'step':STEP,'offset':30}
 counts=Counter()
 
 def geography():
@@ -183,8 +184,8 @@ def municipal():
     water=S.union_all(channel)
     # Only cells touched by a riverbank need non-rectangular land.
     db['coast']={}
-    for x in range(-1080,1224,72):
-        for z in range(-936,864,72):
+    for x in range(WEST-72,EAST+72,72):
+        for z in range(NORTH-72,SOUTH+72,72):
             cell=box(x,z,x+72,z+72)
             if water.intersects(cell):
                 db['coast'][f'{x},{z}']=[rings(p) for p in polygons(cell.difference(water))]
@@ -214,6 +215,8 @@ def osm():
     db['streets']=[]
     db['paths']=[]
     db['station']=[]
+    tracks=[]
+    stops={}
     db['props']=[]
     db['fences']=[]
     db['metro']=[]
@@ -236,7 +239,10 @@ def osm():
         amen=t.get('amenity')
         rail=t.get('railway')
         name=label(t.get('name'))
-        if rail=='station' and name:db['station'].append([*xy,name])
+        if rail=='station' and name:
+            db['station'].append([*xy,name])
+            stops[name]=center
+        if rail=='subway' and way: tracks.append((l,name))
         if rail in ('subway_entrance','train_station_entrance'):
             db['metro'].append([*xy,name,str(t.get('ref','')),int(rail!='subway_entrance')])
         if not way:
@@ -276,6 +282,7 @@ def osm():
         if l.is_ring and (t.get('natural') in ('wood','grassland','shrubbery','scrub') or t.get('landuse') in ('grass','forest','flowerbed') or t.get('leisure') in ('park','garden','pitch')):
             for p in polygons(clean(Polygon(l),.16),6):
                 db['greens'].append(rings(p))
+    db['rail']=network(tracks,stops)
     print('OSM',db['osmDate'],len(db['streets']),len(shopPoints),'shops',flush=True)
 
 def buildings():
@@ -375,7 +382,7 @@ def export():
     db['counts']=dict(counts)
     sources={'license':'ODbL-1.0','licenseURL':'https://opendatacommons.org/licenses/odbl/1-0/',
              'format':'zlib-compressed JSON, centimetres relative to [1646800,8184000], X east, Z south',
-             'area':'Paris 16 / Passy','projection':'RGF93 / CC49 (EPSG:3949)',
+             'area':'Paris 16, 15, 7 / Passy, Bir-Hakeim, Tour Eiffel','projection':'RGF93 / CC49 (EPSG:3949)',
              'osm':{'attribution':'© OpenStreetMap contributors','date':db['osmDate'],'download':OSM,
                     'license':'https://www.openstreetmap.org/copyright'},
              'ign':{'attribution':'IGN, BD TOPO®','date':json.loads((SRC/'ign-00000.geojson').read_bytes())['timeStamp'],

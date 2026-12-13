@@ -1,4 +1,5 @@
 import './style.css'
+import './metro/transit.css'
 import * as T from 'three'
 import {Renderer} from './render.js'
 import {World} from './world.js'
@@ -10,6 +11,7 @@ import {notreDame} from './landmarks/cite.js'
 import {invalides,montmartre} from './landmarks/domes.js'
 import {champ} from './champ.js'
 import {guardians} from './guardians.js'
+import {neighborhoods} from './neighborhoods.js'
 import {skyLife} from './sky.js'
 import {footShadow} from './contact.js'
 import {lea} from './lea.js'
@@ -21,11 +23,15 @@ import {UI,tr} from './ui.js'
 import {Sound,preferences} from './audio.js'
 import {district} from './passy/district.js'
 import {districtPlaces} from './passy/data.js'
+import {railHash,streetExit} from './metro/panel.js'
 
 const canvas=document.querySelector('#game')
 const destinations=places.concat(districtPlaces,lookout)
 const byHash=()=>Math.max(0,destinations.findIndex(p=>p.id===location.hash.slice(1)))
-const initial=byHash()
+function openHash(opening=false) {
+  const request=railHash(location.hash.slice(1))
+  return go(request?places.length:byHash(),request,opening)
+}
 const firstAtlas=new Atlas()
 const renderer=new Renderer(canvas,firstAtlas)
 const camera=renderer.camera
@@ -47,14 +53,14 @@ let world,busy=false
 const debug={camera,renderer,get world(){return world},player,hero,rig,go,ui}
 if(import.meta.env.DEV)window.__paris=debug
 window.addEventListener('resize',()=>renderer.resize())
-window.addEventListener('hashchange',()=>go(byHash()))
+window.addEventListener('hashchange',()=>openHash())
 
 function miniature(atlas,scene) {
   const w=new World({scene,paint:renderer.paint,software:renderer.software},atlas)
   seine(w,renderer)
   w.flush()
   skyLife(w)
-  for(const build of [champ,trocadero,triumph,louvre,concorde,notreDame,invalides,montmartre,guardians]){
+  for(const build of [champ,trocadero,triumph,louvre,concorde,notreDame,invalides,montmartre,guardians,neighborhoods]){
     build(w)
     w.flush()
   }
@@ -73,11 +79,13 @@ function activate(next){
   world.scene.visible=true
   rig.physics=world.physics
   ui.survey=sound.survey=world.survey
+  ui.rail.metro=world.metro
   renderer.uniforms.uAtlas.value=world.atlas.texture
   renderer.water=world.water
   renderer.hasFar=false
   renderer.origin.x=Infinity
-  camera.far=world.survey?3120:750
+  renderer.uniforms.uMist.value=world.survey?.677:1
+  camera.far=world.survey?3360:750
   renderer.contact?.uniforms.limits.value.set(camera.near,camera.far)
   camera.updateProjectionMatrix()
   ui.el.classList.toggle('district',!!world.survey)
@@ -85,7 +93,7 @@ function activate(next){
 async function go(index,custom=null,opening=false) {
   if(busy||!destinations[index])return
   const key=Number(districtPlaces.includes(destinations[index]))
-  const pl=custom||destinations[index]
+  let pl=custom||destinations[index]
   busy=true
   if(ui.modal)ui.close()
   input.reset()
@@ -106,19 +114,27 @@ async function go(index,custom=null,opening=false) {
         throw error
       }
     }
+    ui.rail.clear()
     activate(cache[key])
+    const journey=custom?.journey
+    if(custom?.exit)pl=streetExit(world.metro,...custom.exit)
+    if(journey)pl=districtPlaces[0]
     const y=world.physics.terrain(pl.x,pl.z)
     Object.assign(player,playerAt(pl.x,pl.z,undefined,y))
     rig.place(pl,player)
     if(index!==0)player.facing=rig.yaw+Math.PI
     ui.photoUI()
+    const ticket=journey&&ui.rail.begin(journey)
     ui.update()
-    if(!opening){
+    if(!opening&&!ticket){
       ui.toast(pl.tag)
       sound.event('travel')
     }
-    if(!custom&&location.hash!=='#'+pl.id&&(!opening||location.hash)){
-      history.replaceState(null,'',index===0?location.href.split('#')[0]:'#'+pl.id)
+    const hash=ticket||pl.id
+    if(hash&&location.hash!=='#'+hash&&(!opening||location.hash)){
+      history.replaceState(null,'',index===0?location.href.split('#')[0]:'#'+hash)
+    }else if(!hash&&railHash(location.hash.slice(1))){
+      history.replaceState(null,'','#assomption')
     }
   }catch(error){
     console.error(error)
@@ -137,7 +153,9 @@ function frame(now) {
   if(world&&!busy&&!ui.modal) {
     time+=dt
     const keys=input.read(dt)
-    if(!debug.lock){
+    if(!debug.lock&&ui.rail.active){
+      ui.rail.step(keys,dt,time)
+    }else if(!debug.lock){
       rig.input(keys,dt)
       if(!rig.fly){
         world.physics.step(player,keys,rig.yaw,dt,(type,p)=>sound.event(type,p))
@@ -145,10 +163,10 @@ function frame(now) {
       }
       rig.update(player,keys,dt)
     }
-    hero.pose(player,time,dt)
+    if(!ui.rail.active)hero.pose(player,time,dt)
     actors.update(time,dt,player)
-    world.chunks?.update(camera.position)
-    world.update(time,dt,rig.fly?camera.position:player)
+    if(!world.inTunnel||ui.rail.active?.id===6&&ui.rail.active.d>566)world.chunks?.update(camera.position)
+    world.update(time,dt,rig.fly||ui.rail.active?camera.position:player)
     renderer.render(time,world)
     ui.update()
     debug.time=time
@@ -156,5 +174,5 @@ function frame(now) {
   }
   requestAnimationFrame(frame)
 }
-go(initial,null,true)
+openHash(true)
 requestAnimationFrame(frame)

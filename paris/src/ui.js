@@ -1,5 +1,6 @@
 import {savePreferences} from './audio.js'
 import {miniMarkup,travelPanel,updateMini} from './passy/map.js'
+import {TransitPanel} from './metro/panel.js'
 import {locationName} from './layout.js'
 const fr=(navigator.language||'').startsWith('fr')
 export const tr=(en,french)=>fr?french:en
@@ -16,6 +17,8 @@ const icons={
   down:'<path stroke-width="3" d="m6 9 6 6 6-6"/>',
   jump:'<path fill="#fff" d="M3 12 12 3l9 9h-5v9H8v-9Z"/>',
   eye:'<path d="M1 12q11-16 22 0-11 16-22 0Z"/><circle cx="12" cy="12" r="3" fill="#47b6ea"/>',
+  expand:'<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path stroke-width="1.5" d="M8 8 4 4m12 4 4-4M8 16l-4 4m12-4 4 4"/>',
+  shrink:'<path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/>',
   mouse:'<rect x="5" y="1.5" width="14" height="21" rx="7"/><path d="M12 7v3"/>'
 }
 export const icon=name=>'<svg width="26" height="26" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">'+icons[name]+'</svg>'
@@ -37,6 +40,7 @@ export class UI {
       ${btn('sound',tr('Audio','Son')+' (V)','audio')}
       ${btn('time',look+' (T)','sun')}
       ${btn('photo',tr('Photo mode','Mode photo')+' (P)','camera')}
+      ${document.fullscreenEnabled?btn('fullscreen',tr('Full screen','Plein écran')+' (F)','expand'):''}
       ${btn('help',guide+' (H)','help')}
     </div>
     <div class="bottom left corner foot">
@@ -57,6 +61,11 @@ export class UI {
     document.addEventListener('pointerlockchange',()=>{
       if(document.pointerLockElement)this.toast(tr('Esc to release the mouse','Échap pour libérer la souris'))
     })
+    document.addEventListener('fullscreenchange',()=>{
+      const toggle=el.querySelector('[data-cmd=fullscreen]')
+      if(toggle)toggle.innerHTML=icon(document.fullscreenElement?'shrink':'expand')
+    })
+    this.rail=new TransitPanel(this,tr)
     this.dialog=el.querySelector('dialog')
     this.section=el.querySelector('section')
     this.name=el.querySelector('#here')
@@ -102,7 +111,8 @@ export class UI {
         [tr('Wheel / pinch','Molette / pincer'),tr('Zoom','Zoom')],['Y',tr('Show Léa in photos','Léa sur la photo')],
         ['L',tr('Lock mouse to look','Souris libre en jeu')],['Esc',tr('Release cursor','Libérer la souris')],
         ['B',tr('First person','Vue piéton')],['M',maps],['T',look],['P',tr('Free camera','Caméra libre')],['R / F',tr('Fly up / down','Voler en hauteur')],
-        ['G',tr('Toggle controls','Masquer les commandes')],['V',tr('Sound','Son')]
+        ['↵',tr('Board or exit the métro','Entrer ou sortir du métro')],['1 / 2 / 3',tr('Train cameras','Vues du métro')],
+        ['F',tr('Full screen','Plein écran')],['G',tr('Toggle controls','Masquer les commandes')],['V',tr('Sound','Son')]
       ].map(([k,t])=>keys(k,t)).join('')+'</div>')
     for(const slider of this.section.querySelectorAll('input')){
       const s=this.settings,id=slider.dataset.set
@@ -135,6 +145,7 @@ export class UI {
   }
   panel(kind,title,html) {
     this.input?.reset()
+    this.sound.train(0)
     if(document.pointerLockElement)document.exitPointerLock()
     this.modal=kind
     this.dialog.querySelector('h1').textContent=title
@@ -142,12 +153,17 @@ export class UI {
     this.dialog.showModal()
   }
   command(key) {
-    if(key==='first'&&this.modal)this.close()
+    if(this.modal&&(key==='first'||key==='metro'&&this.modal==='map'||key==='map'&&this.modal==='metro'))this.close()
     if(this.modal){
       if(key===this.modal||key==='escape')this.close()
       return
     }
+    if(this.rail.command(key))return
     const {rig,hero,renderer}=this
+    if(key==='fullscreen'||key==='fullKey'&&!rig.fly){
+      const action=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
+      action?.catch(()=>this.toast(tr('Try F11','Essaie F11')))
+    }
     if(key==='map')travelPanel(this,tr)
     if(key==='help'||(key==='escape'&&!rig.fly))this.settingsPanel('help')
     if(key==='sound')this.settingsPanel('sound')
@@ -197,7 +213,9 @@ export class UI {
     }
     const p=this.rig.fly?this.rig.cam.position:this.player
     if(this.survey)updateMini(this,p)
-    const name=this.survey?this.survey.streetName(p.x,p.z):locationName(p.x,p.z)
+    this.rail.update()
+    const train=this.rail.active
+    const name=train?tr('Line ','Ligne ')+train.id+(train.id===6&&train.d>900&&train.d<1160?' · Bir-Hakeim':''):this.survey?this.survey.streetName(p.x,p.z):locationName(p.x,p.z)
     if(name!==this.name.textContent)this.name.textContent=name
   }
 }

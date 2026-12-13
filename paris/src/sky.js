@@ -54,6 +54,8 @@ export function skyLife(w) {
     cloud.layers.enable(4)
     clouds.add(cloud)
   }
+  // The full-scale Eiffel Tower should sit in front of the skyline.
+  if(w.survey)clouds.scale.setScalar(4.44)
   const balloons=[]
   for(const [x,y,z,scale,c,k,base] of w.survey?[]:[
     [-34,24,-14,1.68,0xff4846,0xffba24,0xfff1bf],

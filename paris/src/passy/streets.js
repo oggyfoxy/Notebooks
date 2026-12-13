@@ -66,6 +66,14 @@ function plantings(w) {
     const width=clamp(girth/628||.173,.076,.585)
     const y=s.terrain(x,z)-.018
     const r1=clamp(h*.264,1.16,4.831)
+    if(w.rail&&x>760&&z>-466&&h>4){
+      const onRail=w.rail[6].stops.some(st=>{
+        const u=(x-st.x)*cos(st.yaw)-(z-st.z)*sin(st.yaw)
+        const v=(x-st.x)*sin(st.yaw)+(z-st.z)*cos(st.yaw)
+        return Math.abs(v)<47&&Math.abs(u)<7.69+r1
+      })
+      if(onRail)continue
+    }
     const r2=min(h*.284,6.83)
     w.put('parisTrunk',trunk,x,y,z,yaw,[width,h,width],180)
     w.put('boughs',boughs,x,y,z,yaw,[r1/2.83,h/10,r1/2.83],116)
@@ -184,11 +192,17 @@ function streetObjects(w){
 function transit(w) {
   const s=w.survey
   for(const [px,pz,exit,ref,rer] of s.db.metro){
-    const x=px*.01,z=pz*.01
+    let x=px*.01,z=pz*.01
     const station=s.db.station.reduce((best,[u,v,name])=>{
       const d=hypot(px-u,pz-v)
       return d<best.d?{d,name}:best
     },{d:Infinity,name:rer?'RER':'Métro'})
+    // The survey locates the two Passy entrances on the sides of the
+    // viaduct. Mount their roundels on the accessible stair landings.
+    if(w.rail&&station.name==='Passy'){
+      const point=w.rail[6].at(786,ref==='1'?7.328:-7.328)
+      x=point.x;z=point.z
+    }
     const stairs=s.db.ground.metro.map(rings=>[rings[0],closest(x,z,rings[0]).d]).sort((a,b)=>a[1]-b[1])[0]
     const rect=stairs[1]<2.91?rectangle(stairs[0]):null
     const width=rect?clamp(rect.width,1.533,3.911):2.134

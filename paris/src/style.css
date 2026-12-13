@@ -172,3 +172,7 @@ dialog{padding:15px 16px 23px}
 }
 .grid button.lookout{grid-column:1/-1;background:#a52a35;color:var(--paper);min-height:44px;flex-direction:row;align-items:center;justify-content:center;gap:14px}
 .lookout span{color:#ffdc63;font-size:23px}
+
+@media(max-width:780px){
+  .top.right [data-cmd=fullscreen]{display:none}
+}
