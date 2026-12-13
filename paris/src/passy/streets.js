@@ -254,6 +254,8 @@ function gardenWalls(w) {
   for(const [line,k] of s.db.fences)forEdges(line,(x,z,xx,zz,len,a)=>{
     if(len<.39||len>90)return
     const x0=(x+xx)*.5,z0=(z+zz)*.5
+    // Replaced by the retaining walls and canopies of Passy station.
+    if(k===3&&w.rail&&hypot(x0-790,z0+409)<21)return
     if(s.kind(x0,z0)==='road')return
     const h=k===0?1.69:k===1?1.06:1.524
     w.chunks.put(x0,z0,104,b=>{

@@ -93,6 +93,37 @@ export class Sound {
     osc.connect(gain);gain.connect(this.fx)
     osc.start(start);osc.stop(start+dur+.02)
   }
+  engine(power,throttle=0,skid=0) {
+    if(!this.ctx)return
+    if(!this.motor&&!power)return
+    const ctx=this.ctx
+    if(!this.motor){
+      const level=ctx.createGain(),low=ctx.createBiquadFilter()
+      low.type='lowpass';low.frequency.value=286;low.Q.value=.4
+      level.gain.value=0
+      low.connect(level);level.connect(this.fx)
+      const voices=[1,2.019,3.985].map((k,i)=>{
+        const osc=ctx.createOscillator(),gain=ctx.createGain()
+        osc.type=i===0?'sawtooth':'triangle'
+        gain.gain.value=[.48,.29,.154][i]
+        osc.connect(gain);gain.connect(low);osc.start()
+        return {osc,k}
+      })
+      this.motor={level,low,voices}
+    }
+    const m=this.motor,t=ctx.currentTime
+    const speed=Math.max(0,power-.32),gear=Math.floor(speed*3.76)
+    const hz=41+speed*88+throttle*13+(speed*3.76-gear)*39
+    if(Math.abs(hz-m.hz)<.417&&Math.abs(power-m.last)<.011&&!!m.last===!!power)return
+    m.last=power;m.hz=hz
+    for(const {osc,k} of m.voices)osc.frequency.setTargetAtTime(hz*k,t,.102)
+    m.low.frequency.setTargetAtTime(181+speed*398+throttle*146,t,.078)
+    m.level.gain.setTargetAtTime(power?.044+.056*power+.043*throttle:0,t,.088)
+    if(skid>.673&&t-(m.skid||0)>.79){
+      m.skid=t
+      this.tone(741,325,.366,.029,0,'triangle')
+    }
+  }
   train(speed,tunnel=false) {
     if(!this.ctx)return
     speed=clamp(speed,0,1)
@@ -126,7 +157,14 @@ export class Sound {
     r.filter.frequency.setTargetAtTime(189+speed*317,t,.13)
   }
   event(type,p={}){
-    if(type==='depart'){
+    if(type==='ignition'){
+      this.tone(41,143,.62,.118,0,'triangle')
+      this.tone(87,221,.438,.061,.101,'triangle')
+    }else if(type==='contact'||type==='park'){
+      this.tone(116,39,.32,type==='park'?.13:.098+.128*p.amount,0,'triangle')
+    }else if(type==='horn'){
+      for(const hz of [339,426])this.tone(hz,hz*.963,.433,.088,0,'triangle')
+    }else if(type==='depart'){
       this.tone(741,741,.692,.054)
       this.tone(988,988,.599,.043,.173)
       this.tone(167,73,.219,.124,.991,'triangle')

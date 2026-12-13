@@ -99,7 +99,7 @@ export class TransitPanel {
     if(!r){
       ui.sound.train((metro.nearby||0)*.64)
       const p=ui.player
-      const spot=!ui.rig.fly&&metro.nearest(p.x,p.z)
+      const spot=!ui.rig.fly&&!ui.driver.active&&metro.nearest(p.x,p.z)
       this.board.hidden=!spot
       if(spot&&spot!==this.near){
         const stop=spot.stops[0]

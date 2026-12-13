@@ -1,8 +1,8 @@
 import { clamp, hypot, min, max } from './math.js'
 
 const playKeys=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',
-  'KeyQ','KeyE','ShiftLeft','ShiftRight','Space','KeyC','KeyR','KeyF','PageUp','PageDown','KeyX'])
-const commands={KeyM:'map',KeyP:'photo',Escape:'escape',KeyH:'help',KeyV:'sound',KeyT:'time',KeyG:'hud',
+  'KeyQ','KeyZ','ShiftLeft','ShiftRight','Space','KeyC','KeyR','KeyF','PageUp','PageDown','KeyX'])
+const commands={KeyE:'car',KeyK:'horn',KeyM:'map',KeyP:'photo',Escape:'escape',KeyH:'help',KeyV:'sound',KeyT:'time',KeyG:'hud',
   KeyB:'first',Digit1:'viewWindow',Digit2:'viewFront',Digit3:'viewOutside',KeyY:'hero',Enter:'shutter',KeyL:'mouse'}
 const zero={x:0,z:0,lift:0,turn:0,tilt:0,fast:false,press:false,held:false}
 
@@ -165,7 +165,7 @@ export class Input {
     const result={...zero,
       x:+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft')+this.stick.x,
       z:+down('KeyS','ArrowDown')-down('KeyW','ArrowUp')+this.stick.z,
-      turn:this.dx+dt*2.15*(down('KeyQ')-down('KeyE')),
+      turn:this.dx+dt*2.15*(down('KeyQ')-down('KeyZ')),
       tilt:this.dy+dt*1.52*(down('PageDown')-down('PageUp')),
       zoom:this.zoom, lift:down('KeyR','Space')-down('KeyF','KeyX'),
       press:this.press,held:down('Space'),

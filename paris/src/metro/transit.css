@@ -53,6 +53,7 @@
 .stop-chip.selected{background:#143860;color:white}
 @media(min-width:781px){
   .plan-row .routes.local{width:205px;gap:5px}
+  .plan-row .map-frame canvas{height:clamp(351px,44dvh,456px)}
   .routes.local .passy-go{padding:7px 8px;min-height:30px}
 }
 @media(max-width:980px),(pointer:coarse){

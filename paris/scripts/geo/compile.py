@@ -221,6 +221,9 @@ def osm():
     db['fences']=[]
     db['metro']=[]
     db['greens']=[]
+    db['ponds']=[]
+    db['gardenBeds']=[]
+    db['waterJets']=[]
     db['shops']=[]
     shopPoints=[]
     segments=[]
@@ -253,6 +256,7 @@ def osm():
             elif amen=='waste_basket':prop='bin'
             elif amen=='post_box':prop='post'
             elif amen=='bicycle_rental':prop='bike'
+            elif amen=='fountain' and Point(1100,-817).distance(center)<100:db['waterJets'].append(xy)
             elif amen in ('fountain','drinking_water'):prop='fountain'
             if prop:db['props'].append([*xy,prop,name if prop=='bus' else ''])
         shop=t.get('shop')
@@ -279,8 +283,14 @@ def osm():
         if t.get('barrier') in ('fence','hedge','wall','retaining_wall') and not t.get('building'):
             for ll in lines(clean(l,.166)):
                 db['fences'].append([ll,{'fence':0,'hedge':1,'wall':2,'retaining_wall':3}[t['barrier']]])
+        if l.is_ring and t.get('natural')=='water' and t.get('water') not in ('river','canal'):
+            for poly in polygons(clean(Polygon(l),.138),13):
+                if poly.area>17000 or water.intersection(poly).area>poly.area*.26:continue
+                db['ponds'].append([ident,rings(poly),t.get('water')=='pond'])
         if l.is_ring and (t.get('natural') in ('wood','grassland','shrubbery','scrub') or t.get('landuse') in ('grass','forest','flowerbed') or t.get('leisure') in ('park','garden','pitch')):
             for p in polygons(clean(Polygon(l),.16),6):
+                if t.get('landuse')=='flowerbed' or t.get('natural') in ('shrubbery','scrub'):
+                    db['gardenBeds'].append([len(db['greens']),int(t.get('landuse')=='flowerbed')])
                 db['greens'].append(rings(p))
     db['rail']=network(tracks,stops)
     print('OSM',db['osmDate'],len(db['streets']),len(shopPoints),'shops',flush=True)

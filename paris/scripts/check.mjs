@@ -84,6 +84,66 @@ async function desktop(b){
   console.log('All destinations and photo download passed')
   await p.close()
 }
+async function driving(b){
+  const p=await open(b,'#voiture')
+  const board='#ui.driving .speedometer'
+  const stop=async()=>{
+    await p.keyboard.down('Space')
+    await p.waitForFunction(()=>document.querySelector('.speedometer b')?.textContent==='0')
+    await p.keyboard.up('Space')
+  }
+  await p.waitForSelector(board)
+  await p.keyboard.down('w')
+  await p.waitForFunction(()=>Number(document.querySelector('.speedometer b').textContent)>48)
+  await p.keyboard.up('w')
+  await stop()
+  if(!url)assert.ok(await p.evaluate(()=>__paris.player.x< -396))
+  await p.keyboard.press('b')
+  await p.keyboard.press('k')
+  await p.keyboard.down('s')
+  await p.waitForFunction(()=>document.querySelector('.speedometer i').textContent==='R')
+  await p.keyboard.up('s')
+  await stop()
+  await p.keyboard.press('b')
+  await p.keyboard.press('e')
+  await p.waitForSelector(board,{state:'hidden'})
+  if(!url){
+    assert.equal(await p.evaluate(()=>__paris.world.physics.shapes.filter(b=>b.kind==='parked').length),1)
+    assert.equal(await p.evaluate(()=>__paris.hero.root.visible),true)
+  }
+  await p.click('.call-car')
+  await p.waitForSelector(board)
+  await p.keyboard.press('m')
+  await p.click('[data-go="'+(places.length+1)+'"]')
+  await p.waitForFunction(()=>location.hash==='#passy')
+  await p.keyboard.press('e')
+  await p.waitForSelector(board)
+  await p.keyboard.down('w')
+  await p.waitForFunction(()=>Number(document.querySelector('.speedometer b').textContent)>18)
+  await p.keyboard.down('d')
+  await p.waitForTimeout(210)
+  await p.keyboard.up('d')
+  await p.keyboard.up('w')
+  await stop()
+  await p.keyboard.press('m')
+  await p.click('[data-ride="6"]')
+  await p.waitForSelector('#ui.aboard .onboard')
+  await p.waitForSelector(board,{state:'hidden'})
+  if(!url){
+    assert.equal(await p.evaluate(()=>__paris.ui.driver.car.root.visible),false)
+    assert.equal(await p.evaluate(()=>__paris.world.physics.shapes.filter(b=>b.kind==='parked').length),0)
+  }
+  await p.keyboard.press('m')
+  await p.click('summary')
+  await p.click('[data-go="0"]')
+  await p.waitForFunction(()=>!location.hash&&document.querySelector('#cover').hidden)
+  await p.keyboard.press('e')
+  await p.waitForSelector(board)
+  await p.keyboard.press('e')
+  await p.waitForSelector(board,{state:'hidden'})
+  console.log('PC car controls, acceleration, brake, reverse, cockpit, parking and world changes passed')
+  await p.close()
+}
 async function metro(b){
   const p=await open(b,'#ligne6')
   const ride=p.locator('#rail .onboard')
@@ -176,8 +236,9 @@ async function phone(b){
 let b
 try{
   b=await chromium.launch({args})
-  if(!process.env.METRO_ONLY)await desktop(b)
-  await metro(b)
+  if(!process.env.METRO_ONLY&&!process.env.CAR_ONLY)await desktop(b)
+  if(!process.env.CAR_ONLY)await metro(b)
+  if(!process.env.METRO_ONLY)await driving(b)
   if(process.env.TOUCH)await phone(b)
   assert.deepEqual(errors,[])
 }finally{

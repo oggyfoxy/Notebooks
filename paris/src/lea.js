@@ -112,7 +112,40 @@ export function lea(world) {
   root.add(parasol)
   let phase=0,stride=0,sprint=0,air=0,glide=0,splash=0
   const handPoint=new T.Vector3()
-  return {root,mesh,b,outline,pose(p,time,dt){
+  return {root,mesh,b,outline,
+  seated(car,v,time) {
+    stride=air=sprint=glide=splash=0
+    parasol.visible=false
+    const breathing=sin(time*2.35)
+    root.position.set(.379,-.25,-.237).applyQuaternion(car.quaternion).add(car.position)
+    root.quaternion.copy(car.quaternion)
+    root.scale.setScalar(.817)
+    b.hips.position.set(0,.89,0)
+    b.hips.rotation.set(.019,0,0)
+    b.spine.rotation.set(.018,0,.135*v.bank)
+    b.chest.rotation.set(.019+.005*breathing,0,0)
+    b.neck.rotation.set(-.064,v.steer*.125,0)
+    b.head.rotation.set(-.054+.013*breathing,v.steer*.481+.027*sin(time),-.05*v.steer)
+    b.strand.rotation.set(-.229+.063*sin(5.14*time),.073*sin(2.84*time),-.03)
+    b.tip.rotation.set(.151*sin(3.83*time),.107*sin(2.01*time),.099*cos(4.671*time))
+    b.tuft.rotation.x=.066*sin(time*4)
+    for(const a of [-1,1]){
+      const k=a<0?'L':'R'
+      b['eye'+k].scale.y=1-.955*Math.pow(Math.max(0,cos(time*1.553+1.93)),265)
+      b['leg'+k].rotation.set(-1.39,.015*a,0)
+      b['knee'+k].rotation.set(1.122,0,0)
+      b['foot'+k].rotation.set(.176,.079*a,.014*a)
+      b['skirt'+k].rotation.set(-1.236,0,.042*a)
+      b['skirt'+k].position.z=.176
+      b['skirt'+k].scale.set(.957,.878,.96)
+      b['ribbon'+k].rotation.set(.018,.014*a,.04*a)
+      const reach=a*v.steer
+      b['upper'+k].rotation.set(-.723+reach*.51,-.103*a,.033*a,'ZXY')
+      b['lower'+k].rotation.set(-1.167-.288*reach,0,0)
+      b['hand'+k].rotation.set(.171,.221*a,-.14*a)
+    }
+  },
+  pose(p,time,dt){
     const speed=Math.hypot(p.vx,p.vz)
     stride=damp(stride,clamp(speed/5.45,0,1),13,dt)
     sprint=damp(sprint,smoothstep(6.65,11,speed),10,dt)
@@ -128,7 +161,8 @@ export function lea(world) {
     const joy=hop*(1-fall)
     const sway=.44*sin(time*.89)+.56*cos(time*.623)
     root.position.set(p.x,p.y+.029,p.z)
-    root.rotation.y=p.facing
+    root.rotation.set(0,p.facing,0)
+    root.scale.setScalar(1)
     const hipDip=.008+.064*run*run+.016*sprint*walk+.436*bounce
     b.hips.position.set(.007*still+.011*run,.89-hipDip+.043*splash*cos(time*4.4),-.006*still)
     b.hips.rotation.set(.032*walk-.047*glide,-.137*run-.049*still,-.024*run+.025*still)

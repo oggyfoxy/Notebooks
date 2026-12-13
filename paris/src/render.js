@@ -170,8 +170,10 @@ const worldFrag=/* glsl */`
       rgb*=tex.rgb;
     }
     int k=int(vKind+.5);
+    bool coachwork=k>=128;
+    if(coachwork)k-=128;
     // Keep the player visible under a canopy or directly behind a thin post.
-    if (k<20 && uAvatar.w>0. && dist<15.) {
+    if (!coachwork && k<20 && uAvatar.w>0. && dist<15.) {
       vec3 axis=uAvatar.xyz-cameraPosition;
       float farEnd=length(axis);
       float depth=dot(axis,ray/farEnd)*dist;

@@ -111,6 +111,7 @@ export class UI {
         [tr('Wheel / pinch','Molette / pincer'),tr('Zoom','Zoom')],['Y',tr('Show Léa in photos','Léa sur la photo')],
         ['L',tr('Lock mouse to look','Souris libre en jeu')],['Esc',tr('Release cursor','Libérer la souris')],
         ['B',tr('First person','Vue piéton')],['M',maps],['T',look],['P',tr('Free camera','Caméra libre')],['R / F',tr('Fly up / down','Voler en hauteur')],
+        ['E',tr('Call car or get out','Appeler la voiture ou descendre')],['K / R',tr('Horn / rear view','Klaxon / vue arrière')],
         ['↵',tr('Board or exit the métro','Entrer ou sortir du métro')],['1 / 2 / 3',tr('Train cameras','Vues du métro')],
         ['F',tr('Full screen','Plein écran')],['G',tr('Toggle controls','Masquer les commandes')],['V',tr('Sound','Son')]
       ].map(([k,t])=>keys(k,t)).join('')+'</div>')
@@ -146,6 +147,7 @@ export class UI {
   panel(kind,title,html) {
     this.input?.reset()
     this.sound.train(0)
+    this.sound.engine(0)
     if(document.pointerLockElement)document.exitPointerLock()
     this.modal=kind
     this.dialog.querySelector('h1').textContent=title
@@ -159,6 +161,7 @@ export class UI {
       return
     }
     if(this.rail.command(key))return
+    if(this.driver.command(key))return
     const {rig,hero,renderer}=this
     if(key==='fullscreen'||key==='fullKey'&&!rig.fly){
       const action=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()

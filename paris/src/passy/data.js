@@ -15,7 +15,7 @@ export const districtPlaces=[
   {id:'passy6',tag:'Métro Passy',x:800.64,z:-409.6,aim:[817,-383],pitch:.273,arr:'16ᵉ'},
   {id:'pontbirhakeim',tag:'Pont de Bir-Hakeim',x:922.42,z:-223.98,aim:[1434.627,-491.43],pitch:-.162,arr:'16ᵉ'},
   {id:'birhakeim',tag:'Bir-Hakeim',x:1027.23,z:-55.95,aim:[1034,-31],pitch:-.171,arr:'15ᵉ'},
-  {id:'toureiffel',tag:'Tour Eiffel',x:1318,z:-610,aim:[1434.627,-491.43],pitch:-.475,arr:'7ᵉ'},
+  {id:'toureiffel',tag:'Tour Eiffel',x:1244.816,z:-690.623,aim:[1434.627,-491.43],pitch:-.377,arr:'7ᵉ'},
   {id:'chaillot',tag:'Palais de Chaillot',x:956,z:-940,aim:[1434.627,-491.43],pitch:-.132,arr:'16ᵉ'}
 ]
 export async function districtData() {

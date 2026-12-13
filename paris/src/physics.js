@@ -51,6 +51,21 @@ export class Physics {
     }
     return box
   }
+  removeBox(box) {
+    const i=this.shapes.indexOf(box)
+    if(i===-1)return
+    this.shapes.splice(i,1)
+    const radius=hypot(box.w,box.d)+.58
+    for(let i=unit(box.x-radius);i<=unit(box.x+radius);i++){
+      for(let j=unit(box.z-radius);j<=unit(box.z+radius);j++){
+        const key=i+j*256,cell=this.cells.get(key)
+        if(!cell)continue
+        const k=cell.indexOf(box)
+        if(k!==-1)cell.splice(k,1)
+        if(cell.length===0)this.cells.delete(key)
+      }
+    }
+  }
   near(x,z) { return this.cells.get(unit(x)+unit(z)*256)||[] }
   below(x,z,cap=Infinity,pad=.15) {
     let g=this.terrain(x,z)

@@ -176,3 +176,12 @@ dialog{padding:15px 16px 23px}
 @media(max-width:780px){
   .top.right [data-cmd=fullscreen]{display:none}
 }
+
+.call-car{background:var(--paper)}
+.aboard .call-car,.speedometer{display:none}
+.driving .speedometer{display:flex;padding:7px 16px 7px 9px;background:#102e51f2;color:#fff;border:3px solid #fff9ee;box-shadow:0 4px var(--ink);border-radius:29px;font-size:15px;gap:6px}
+.speedometer b{min-width:48px;text-align:right;font:400 29px/1 'Lilita One',sans-serif}
+.speedometer i{border-radius:50%;background:#ffcf37;color:var(--ink);font:400 21px 'Lilita One',sans-serif;display:grid;place-items:center;width:34px;height:34px}
+.driving .legend{right:calc(var(--x) + 179px)}
+@media(max-width:900px){.driving .legend{display:none}}
+@media(max-width:600px){.call-car span{display:none}.call-car{padding:0 6px}}

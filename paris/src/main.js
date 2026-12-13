@@ -23,13 +23,20 @@ import {UI,tr} from './ui.js'
 import {Sound,preferences} from './audio.js'
 import {district} from './passy/district.js'
 import {districtPlaces} from './passy/data.js'
+import {Driver} from './car/driver.js'
 import {railHash,streetExit} from './metro/panel.js'
 
 const canvas=document.querySelector('#game')
 const destinations=places.concat(districtPlaces,lookout)
 const byHash=()=>Math.max(0,destinations.findIndex(p=>p.id===location.hash.slice(1)))
 function openHash(opening=false) {
-  const request=railHash(location.hash.slice(1))
+  const hash=location.hash.slice(1)
+  if(hash==='voiture'||hash.startsWith('voiture-')){
+    const name=hash.slice(8)||'assomption'
+    const target=destinations.findIndex(p=>p.id===name)
+    return go(target<0?places.length:target,{car:true},opening)
+  }
+  const request=railHash(hash)
   return go(request?places.length:byHash(),request,opening)
 }
 const firstAtlas=new Atlas()
@@ -47,6 +54,7 @@ const sound=new Sound(settings)
 const ui=new UI({rig,hero,renderer,player,travel:go,sound,settings})
 const input=new Input(canvas,key=>ui.command(key),()=>{})
 ui.input=input
+ui.driver=new Driver(actors,ui,tr)
 ui.applySettings()
 const cache=[]
 let world,busy=false
@@ -80,6 +88,7 @@ function activate(next){
   rig.physics=world.physics
   ui.survey=sound.survey=world.survey
   ui.rail.metro=world.metro
+  ui.driver.world=world
   renderer.uniforms.uAtlas.value=world.atlas.texture
   renderer.water=world.water
   renderer.hasFar=false
@@ -114,8 +123,10 @@ async function go(index,custom=null,opening=false) {
         throw error
       }
     }
+    ui.driver.clear()
     ui.rail.clear()
     activate(cache[key])
+    if(custom?.car)pl=destinations[index]
     const journey=custom?.journey
     if(custom?.exit)pl=streetExit(world.metro,...custom.exit)
     if(journey)pl=districtPlaces[0]
@@ -125,12 +136,13 @@ async function go(index,custom=null,opening=false) {
     if(index!==0)player.facing=rig.yaw+Math.PI
     ui.photoUI()
     const ticket=journey&&ui.rail.begin(journey)
+    if(custom?.car)ui.driver.enter()
     ui.update()
     if(!opening&&!ticket){
       ui.toast(pl.tag)
       sound.event('travel')
     }
-    const hash=ticket||pl.id
+    const hash=ticket||(custom?.car?'voiture'+(pl.id==='assomption'?'':'-'+pl.id):pl.id)
     if(hash&&location.hash!=='#'+hash&&(!opening||location.hash)){
       history.replaceState(null,'',index===0?location.href.split('#')[0]:'#'+hash)
     }else if(!hash&&railHash(location.hash.slice(1))){
@@ -153,7 +165,9 @@ function frame(now) {
   if(world&&!busy&&!ui.modal) {
     time+=dt
     const keys=input.read(dt)
-    if(!debug.lock&&ui.rail.active){
+    if(!debug.lock&&ui.driver.active){
+      ui.driver.step(keys,dt,time)
+    }else if(!debug.lock&&ui.rail.active){
       ui.rail.step(keys,dt,time)
     }else if(!debug.lock){
       rig.input(keys,dt)
@@ -163,7 +177,7 @@ function frame(now) {
       }
       rig.update(player,keys,dt)
     }
-    if(!ui.rail.active)hero.pose(player,time,dt)
+    if(!ui.rail.active&&!ui.driver.active)hero.pose(player,time,dt)
     actors.update(time,dt,player)
     if(!world.inTunnel||ui.rail.active?.id===6&&ui.rail.active.d>566)world.chunks?.update(camera.position)
     world.update(time,dt,rig.fly||ui.rail.active?camera.position:player)
